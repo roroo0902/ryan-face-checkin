@@ -1,6 +1,6 @@
 import {scenarios,features,describeGoal} from "./scenarios.mjs";
 import {readPhoto,linkSlider} from "./photos.mjs";
-import {requestAI} from "./api.mjs";
+import {apiOrigin,requestAI} from "./api.mjs";
 const el = id => document.getElementById(id);
 const sample = key => "./assets/" + key + ".webp";
 const image = (src,alt="") => Object.assign(document.createElement("img"),{src,alt});
@@ -30,8 +30,11 @@ export function initExperience({show,report,sourceFacts,saveGoal,saveText}) {
     const own = useOwn();
     const usesAI = own && selectedMode() !== "maintain";
     el("personal-source").hidden = !own;
-    el("photo-consent-box").hidden = !usesAI;
-    el("render-sim").disabled = own && (!personal || (usesAI && !el("photo-consent").checked));
+    el("photo-consent-box").hidden = !usesAI || !apiOrigin;
+    el("render-sim").disabled = own && (!personal || (usesAI && (!apiOrigin || !el("photo-consent").checked)));
+    if (usesAI && !apiOrigin && !el("sim-status").textContent) {
+      el("sim-status").textContent = "目前無法產生 AI 個人模擬。請使用範例，或選擇「維持現在的樣子」。";
+    }
     el("render-sim").textContent = !own ? "查看範例模擬" : usesAI ? "產生個人模擬" : "查看原照";
   }
   function refreshTargets() {
@@ -114,7 +117,7 @@ export function initExperience({show,report,sourceFacts,saveGoal,saveText}) {
       if(!own)layers=sampleLayers(mode,target,kept);
       else if(mode==="maintain")layers=[image(original)];
       else{
-        if(!el("photo-consent").checked||!personal)return;
+        if(!apiOrigin||!el("photo-consent").checked||!personal)return;
         el("sim-status").textContent="正在產生模擬，請稍候。";
         const data=await requestAI("/simulate",{photo:original,mode,target,keep:kept,consent:true},call.controller.signal);
         if(typeof data.image!=="string"||!/^data:image\/(png|jpeg|webp);base64,/.test(data.image))throw new Error("未取得可顯示的模擬圖片。");
@@ -139,7 +142,7 @@ export function initExperience({show,report,sourceFacts,saveGoal,saveText}) {
   el("try-ai").onclick=openText;
   el("text-consent").onchange=()=>{invalidate();draft="";el("draft-box").hidden=true;el("generate-text").disabled=!checkedText();};
   el("generate-text").onclick=async()=>{
-    if(!checkedText())return;
+    if(!apiOrigin||!checkedText())return;
     const call=startCall(),timer=setTimeout(()=>call.controller.abort(),40000);
     el("generate-text").disabled=true;el("draft-box").hidden=true;draft="";el("ai-status").textContent="正在整理文字…";
     try{
