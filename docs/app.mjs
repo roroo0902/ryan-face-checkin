@@ -1,8 +1,9 @@
 import {questions, emptyAnswers, choose, summarize} from "./model.mjs";
 
 import {regions,sides,mapFace,togglePoint} from "./face.mjs";
-import {initExperience} from "./experience.mjs";
+import {topics,formatVisitSummary,makeSummaryFile} from "./visit.mjs";
 import {apiOrigin} from "./api.mjs";
+import {initExperience} from "./experience.mjs";
 
 const byId = id => document.getElementById(id);
 let answers = emptyAnswers();
@@ -12,25 +13,8 @@ let locations = {};
 let goal = "", approved = "";
 const note = () => byId("own-words").value.trim();
 const aiAvailable = Boolean(apiOrigin.trim());
-const consultationNote = document.createElement("p");
-consultationNote.className = "note";
-consultationNote.textContent = aiAvailable
-  ? "出示或列印摘要不會自動傳送資料。"
-  : "目前可使用原始摘要、範例與本機照片比較；AI 線上整理尚未啟用。";
-byId("result-actions").before(consultationNote);
-if (!aiAvailable) {
-  byId("try-ai").hidden = true;
-  const aiHint = document.createElement("p");
-  aiHint.className = "note";
-  aiHint.textContent = "AI 個人情境尚未啟用。你仍可用範例體驗，或選擇「維持現在的樣子」在本機預覽照片。";
-  byId("sim").querySelector("h1").after(aiHint);
-}
-const finish = document.createElement("button");
-finish.type = "button";
-finish.className = "secondary";
-finish.textContent = "結束並清除資料";
-byId("doctor-actions").append(finish);
-byId("restart").textContent = "清除資料並重新填寫";
+byId("consultation-note").textContent = aiAvailable ? "出示或列印摘要不會自動傳送資料。" : "目前可使用原始摘要、範例與本機照片比較，AI 線上整理尚未啟用。";
+byId("try-ai").hidden = !aiAvailable;
 function faceLabels() {
   return questions[1].options.filter(([id]) => answers[1].includes(id)).map(([id,t]) =>
     locations[id] && locations[id] !== "unspecified" ? t + "（" + sides[locations[id]] + "）" : t);
@@ -40,6 +24,45 @@ function sourceFacts() {
   if(note())items.push({key:"note",label:"我想補充",text:note()});
   return items;
 }
+for (const topic of topics) {
+  const label = document.createElement("label");
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.value = topic;
+  label.append(input, document.createTextNode(topic));
+  byId("topic-options").append(label);
+}
+function visitQuestions() {
+  const selected = [...byId("topic-options").querySelectorAll("input:checked")].map(node => node.value);
+  const extra = byId("visit-note").value.trim();
+  return extra ? [...selected, extra] : selected;
+}
+let exportUrl;
+function syncVisit() {
+  const questions = visitQuestions();
+  byId("visit-questions").replaceChildren(...questions.map(q => {
+    const item = document.createElement("li");
+    item.textContent = q;
+    return item;
+  }));
+  byId("visit-display").hidden = !questions.length;
+  byId("download-status").textContent = "";
+  if (exportUrl) URL.revokeObjectURL(exportUrl);
+  exportUrl = undefined;
+  const file = completedOn && makeSummaryFile(formatVisitSummary({date:completedOn,facts:sourceFacts(),goal,approved,questions}),completedOn);
+  for (const link of document.querySelectorAll(".export-summary")) {
+    if (file) {link.href = file.url; link.download = file.name;}
+    else link.removeAttribute("href");
+  }
+  if (file) exportUrl = file.url;
+}
+byId("visit-editor").addEventListener("input", syncVisit);
+for (const link of document.querySelectorAll(".export-summary")) {
+  link.onclick = () => {
+    byId("download-status").textContent = "已建立文字檔供下載，請在裝置的下載項目中查看。";
+  };
+}
+byId("remove-goal").onclick = () => {goal = "";report();};
 const resetExperience = initExperience({show,report,sourceFacts,saveGoal:s=>{goal=s;},saveText:s=>{approved=s;}});
 function syncFace() {
   const isFace=step===1;
@@ -143,10 +166,13 @@ function report(doctor = false) {
   byId("report-kicker").textContent = doctor ? "供醫師閱覽" : "本次自評";
   byId("result-title").textContent = doctor ? "患者自述摘要" : "我的門診摘要";
   byId("report-help").hidden = doctor;
-  consultationNote.hidden = doctor;
   byId("result").classList.toggle("doctor", doctor);
   byId("result-actions").hidden = doctor;
   byId("restart").hidden = doctor;
+  byId("visit-editor").hidden = doctor;
+  byId("consultation-note").hidden = doctor;
+  byId("remove-goal").hidden = doctor;
+  syncVisit();
   byId("doctor-actions").hidden = !doctor;
   focusTitle("result-title");
 }
@@ -174,13 +200,15 @@ byId("exit-doctor").addEventListener("click", () => report());
 byId("edit").addEventListener("click", () => showQuestion(0));
 byId("print").addEventListener("click", () => window.print());
 function clearSession(restart) {
-  if (!window.confirm("清除本次填答、補充與照片？這些資料無法復原。")) return;
+  if (!window.confirm("清除本次填答、回診問題與照片？這些資料無法復原。")) return;
   answers = emptyAnswers();
   completedOn = "";locations={};goal="";approved="";
   byId("own-words").value="";resetExperience();
+  for(const input of byId("topic-options").querySelectorAll("input")) input.checked=false;
+  byId("visit-note").value="";byId("visit-editor").open=false;syncVisit();
   for(const id of ["report-words","goal-text","approved-text","face-values","context","report-map","date"])byId(id).replaceChildren();
   if (restart) showQuestion(0);
   else {show("intro");byId("start").focus({preventScroll:true});}
 }
 byId("restart").addEventListener("click", () => clearSession(true));
-finish.addEventListener("click", () => clearSession(false));
+byId("finish").addEventListener("click", () => clearSession(false));

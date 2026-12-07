@@ -1,5 +1,5 @@
-// Set this to the web app deployment URL after an administrator publishes Apps Script.
-export const apiOrigin = "";
+// Public clinic web app. The OpenAI credential stays in Apps Script.
+export const apiOrigin = "https://script.google.com/macros/s/AKfycbyMdiUG8hOicF88L_S8ueDLwWHcHT5-5uS1j3SMkFX7NMSzqTIlYemLT82GR_noVV6BfA/exec";
 export async function requestAI(path, body, signal) {
   if (!apiOrigin) throw new Error("AI 服務尚未啟用，仍可使用範例臉或出示原始摘要。");
   const response = await fetch(apiOrigin, {

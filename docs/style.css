@@ -149,3 +149,28 @@ input[type=checkbox],input[type=radio],input[type=range] {accent-color:var(--gre
 #draft-box button {margin-top:15px}
 @media(max-width:490px){.face-and-controls{grid-template-columns:1fr}.face-map{max-width:210px}.follow-grid{grid-template-columns:1fr}.report-map{width:145px}}
 @media print {.experience,#face-detail {display:none!important}}
+
+.contact-top,.clinic-links a {color:var(--green);font-weight:650;text-underline-offset:4px}
+.contact-top {padding:10px 0}
+.privacy-info,.visit-editor {border:1px solid var(--line);border-radius:10px;background:#f6f8f1;padding:13px 17px}
+.privacy-info {margin:0 auto 25px}
+summary {cursor:pointer;min-height:32px;align-content:center;font-weight:650}
+.privacy-info p {margin:12px 0;max-width:65ch}
+.visit-editor {margin:18px 0}
+.visit-editor summary span,.local-note {font-size:.88rem;color:var(--muted)}
+#topic-options {display:grid;gap:7px;margin:14px 0;border:0;padding:0}
+#topic-options legend,.visit-editor>label {font-weight:650}
+#topic-options label {display:flex;gap:9px;align-items:flex-start;padding:9px 11px;background:white;border:1px solid var(--line);border-radius:6px;cursor:pointer}
+#topic-options input {margin:5px 0 0;width:18px;height:18px;flex:none}
+#visit-questions {margin:8px 0;padding-inline-start:1.4em}
+#visit-display {margin:16px 0}
+#visit-note {margin:7px 0}
+.clinic-details {display:flex;gap:22px;justify-content:space-between;align-items:center}
+.clinic-details h2 {color:var(--ink);font-size:1.22rem}
+.clinic-links {display:flex;gap:18px;flex-wrap:wrap}
+.clinic-links a {display:inline-flex;align-items:center;gap:7px;min-height:44px}
+.local-note {margin:9px 0}
+@media(max-width:720px){.clinic-details {align-items:flex-start;gap:5px;flex-direction:column}.clinic-links {gap:8px 18px}.contact-top {font-size:.95rem}.report .actions {gap:8px}.report .actions button {flex:1 1 44%;min-width:0}.report .actions .primary {flex-basis:100%}}
+@media print {.visit-editor,#remove-goal,#download-status {display:none!important}}
+
+.export-summary {display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}

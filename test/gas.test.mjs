@@ -72,3 +72,9 @@ test('所有付費情境與網站選項相符，僅送圖片與外觀選項',()=
   }
 });
 test('兩側標記可個別取消',()=>{assert.equal(togglePoint('right','left'),'both');assert.equal(togglePoint('both','right'),'left');assert.equal(togglePoint('left','left'),null);});
+test('採用經診所帳號實測可用的影像模型',()=>{
+  const s=sandbox();s.enable();
+  const bytes=Buffer.from([255,216,255,224,0,16,11,12,13,14,255,217]);
+  s.post({action:'simulate',mode:'light',target:'柔和側光',keep:[],photo:'data:image/jpeg;base64,'+bytes.toString('base64'),consent:true});
+  assert.equal(s.calls[0].req.payload.model,'gpt-image-2.6-flare');
+});

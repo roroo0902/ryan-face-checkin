@@ -149,7 +149,7 @@ function summarize_(key, prompt, facts) {
 }
 function simulate_(key, prompt, data) {
   const directives = 'Create one realistic illustrative edit of the same consenting adult. Preserve identity, expression, pose, framing and background. No text, labels, collage, health or treatment claims. Make only the requested, subtle cosmetic change.';
-  const result = openAI_('images/edits', key, {model:'gpt-image-1.5','image[]':data.image,
+  const result = openAI_('images/edits', key, {model:'gpt-image-2.6-flare','image[]':data.image,
     prompt:[directives,prompt,'選定情境：'+data.target,'保留：'+data.keep.join('、')].join('\n'),
     size:'1024x1024',quality:'low',output_format:'jpeg',n:'1'},true);
   const image = result.data && result.data[0] && result.data[0].b64_json;

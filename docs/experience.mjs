@@ -1,6 +1,6 @@
 import {scenarios,features,describeGoal} from "./scenarios.mjs";
 import {readPhoto,linkSlider} from "./photos.mjs";
-import {apiOrigin,requestAI} from "./api.mjs";
+import {requestAI,apiOrigin} from "./api.mjs";
 const el = id => document.getElementById(id);
 const sample = key => "./assets/" + key + ".webp";
 const image = (src,alt="") => Object.assign(document.createElement("img"),{src,alt});
@@ -8,6 +8,9 @@ const options = (node,entries) => node.replaceChildren(...entries.map(([value,te
 export function initExperience({show,report,sourceFacts,saveGoal,saveText}) {
   let personal = "", original = "", goal = "", draft = "";
   let activeRequest, sequence = 0;
+  const onlineAI = Boolean(apiOrigin);
+  for (const info of document.querySelectorAll(".ai-availability")) info.hidden = onlineAI;
+  el("text-consent").disabled = !onlineAI;
   const photoVersion = {portrait:0,first:0,last:0};
   const resetSlider = linkSlider("swipe"), resetFollowSlider = linkSlider("follow-swipe");
   const useOwn = () => document.querySelector('input[name="source"]:checked').value === "personal";
@@ -30,12 +33,9 @@ export function initExperience({show,report,sourceFacts,saveGoal,saveText}) {
     const own = useOwn();
     const usesAI = own && selectedMode() !== "maintain";
     el("personal-source").hidden = !own;
-    el("photo-consent-box").hidden = !usesAI || !apiOrigin;
-    el("render-sim").disabled = own && (!personal || (usesAI && (!apiOrigin || !el("photo-consent").checked)));
-    if (usesAI && !apiOrigin && !el("sim-status").textContent) {
-      el("sim-status").textContent = "目前無法產生 AI 個人模擬。請使用範例，或選擇「維持現在的樣子」。";
-    }
-    el("render-sim").textContent = !own ? "查看範例模擬" : usesAI ? "產生個人模擬" : "查看原照";
+    el("photo-consent-box").hidden = !usesAI || !onlineAI;
+    el("render-sim").disabled = own && (!personal || (usesAI && (!onlineAI || !el("photo-consent").checked)));
+    el("render-sim").textContent = usesAI && !onlineAI ? "個人 AI 尚未開放" : !own ? "查看範例模擬" : usesAI ? "產生個人模擬" : "查看原照";
   }
   function refreshTargets() {
     const mode = scenarios[selectedMode()];
@@ -117,7 +117,7 @@ export function initExperience({show,report,sourceFacts,saveGoal,saveText}) {
       if(!own)layers=sampleLayers(mode,target,kept);
       else if(mode==="maintain")layers=[image(original)];
       else{
-        if(!apiOrigin||!el("photo-consent").checked||!personal)return;
+        if(!onlineAI||!el("photo-consent").checked||!personal)return;
         el("sim-status").textContent="正在產生模擬，請稍候。";
         const data=await requestAI("/simulate",{photo:original,mode,target,keep:kept,consent:true},call.controller.signal);
         if(typeof data.image!=="string"||!/^data:image\/(png|jpeg|webp);base64,/.test(data.image))throw new Error("未取得可顯示的模擬圖片。");
@@ -142,7 +142,7 @@ export function initExperience({show,report,sourceFacts,saveGoal,saveText}) {
   el("try-ai").onclick=openText;
   el("text-consent").onchange=()=>{invalidate();draft="";el("draft-box").hidden=true;el("generate-text").disabled=!checkedText();};
   el("generate-text").onclick=async()=>{
-    if(!apiOrigin||!checkedText())return;
+    if(!onlineAI||!checkedText())return;
     const call=startCall(),timer=setTimeout(()=>call.controller.abort(),40000);
     el("generate-text").disabled=true;el("draft-box").hidden=true;draft="";el("ai-status").textContent="正在整理文字…";
     try{
