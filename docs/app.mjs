@@ -2,6 +2,7 @@ import {questions, emptyAnswers, choose, summarize} from "./model.mjs";
 
 import {regions,sides,mapFace,togglePoint} from "./face.mjs";
 import {initExperience} from "./experience.mjs";
+import {apiOrigin} from "./api.mjs";
 
 const byId = id => document.getElementById(id);
 let answers = emptyAnswers();
@@ -10,6 +11,26 @@ let completedOn = "";
 let locations = {};
 let goal = "", approved = "";
 const note = () => byId("own-words").value.trim();
+const aiAvailable = Boolean(apiOrigin.trim());
+const consultationNote = document.createElement("p");
+consultationNote.className = "note";
+consultationNote.textContent = aiAvailable
+  ? "出示或列印摘要不會自動傳送資料。"
+  : "目前可使用原始摘要、範例與本機照片比較；AI 線上整理尚未啟用。";
+byId("result-actions").before(consultationNote);
+if (!aiAvailable) {
+  byId("try-ai").hidden = true;
+  const aiHint = document.createElement("p");
+  aiHint.className = "note";
+  aiHint.textContent = "AI 個人情境尚未啟用。你仍可用範例體驗，或選擇「維持現在的樣子」在本機預覽照片。";
+  byId("sim").querySelector("h1").after(aiHint);
+}
+const finish = document.createElement("button");
+finish.type = "button";
+finish.className = "secondary";
+finish.textContent = "結束並清除資料";
+byId("doctor-actions").append(finish);
+byId("restart").textContent = "清除資料並重新填寫";
 function faceLabels() {
   return questions[1].options.filter(([id]) => answers[1].includes(id)).map(([id,t]) =>
     locations[id] && locations[id] !== "unspecified" ? t + "（" + sides[locations[id]] + "）" : t);
@@ -122,6 +143,7 @@ function report(doctor = false) {
   byId("report-kicker").textContent = doctor ? "供醫師閱覽" : "本次自評";
   byId("result-title").textContent = doctor ? "患者自述摘要" : "我的門診摘要";
   byId("report-help").hidden = doctor;
+  consultationNote.hidden = doctor;
   byId("result").classList.toggle("doctor", doctor);
   byId("result-actions").hidden = doctor;
   byId("restart").hidden = doctor;
@@ -132,7 +154,7 @@ function report(doctor = false) {
 byId("choices").addEventListener("change", event => {
   approved="";
   if(step===1&&questions[1].exclusive.includes(event.target.value)&&event.target.checked){
-    byId("own-words").value="";locations={};
+    locations={};
   }
   answers[step] = choose(questions[step], answers[step], event.target.value);
   syncChoices();
@@ -151,10 +173,14 @@ byId("present").addEventListener("click", () => report(true));
 byId("exit-doctor").addEventListener("click", () => report());
 byId("edit").addEventListener("click", () => showQuestion(0));
 byId("print").addEventListener("click", () => window.print());
-byId("restart").addEventListener("click", () => {
+function clearSession(restart) {
+  if (!window.confirm("清除本次填答、補充與照片？這些資料無法復原。")) return;
   answers = emptyAnswers();
   completedOn = "";locations={};goal="";approved="";
   byId("own-words").value="";resetExperience();
-  for(const id of ["report-words","goal-text","approved-text","face-values","context"])byId(id).replaceChildren();
-  showQuestion(0);
-});
+  for(const id of ["report-words","goal-text","approved-text","face-values","context","report-map","date"])byId(id).replaceChildren();
+  if (restart) showQuestion(0);
+  else {show("intro");byId("start").focus({preventScroll:true});}
+}
+byId("restart").addEventListener("click", () => clearSession(true));
+finish.addEventListener("click", () => clearSession(false));
