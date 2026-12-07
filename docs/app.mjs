@@ -1,13 +1,56 @@
 import {questions, emptyAnswers, choose, summarize} from "./model.mjs";
 
+import {regions,sides,mapFace,togglePoint} from "./face.mjs";
+import {initExperience} from "./experience.mjs";
+
 const byId = id => document.getElementById(id);
 let answers = emptyAnswers();
 let step = 0;
 let completedOn = "";
+let locations = {};
+let goal = "", approved = "";
+const note = () => byId("own-words").value.trim();
+function faceLabels() {
+  return questions[1].options.filter(([id]) => answers[1].includes(id)).map(([id,t]) =>
+    locations[id] && locations[id] !== "unspecified" ? t + "（" + sides[locations[id]] + "）" : t);
+}
+function sourceFacts() {
+  const items=summarize(answers).map(row=>({key:row.key,label:row.label,text:row.key==="face"?faceLabels().join("、"):row.values.join("、")}));
+  if(note())items.push({key:"note",label:"我想補充",text:note()});
+  return items;
+}
+const resetExperience = initExperience({show,report,sourceFacts,saveGoal:s=>{goal=s;},saveText:s=>{approved=s;}});
+function syncFace() {
+  const isFace=step===1;
+  byId("face-detail").hidden=!isFace;
+  if(!isFace)return;
+  for(const key of Object.keys(locations))if(!answers[1].includes(key))delete locations[key];
+  const updateMap=()=>mapFace(byId("pick-map"),answers[1],locations,(key,side)=>{
+    const next=togglePoint(locations[key],side);
+    if(next){
+      if(!answers[1].includes(key))answers[1]=choose(questions[1],answers[1],key);
+      locations[key]=next;
+    }else{
+      delete locations[key];answers[1]=answers[1].filter(id=>id!==key);
+    }
+    approved="";syncChoices();
+  });
+  updateMap();
+  const nodes=answers[1].filter(key=>regions[key]).map(key=>{
+    const label=document.createElement("label"),select=document.createElement("select");
+    label.append(regions[key].name+"的位置");
+    for(const [value,text] of Object.entries(sides))select.add(new Option(text,value));
+    select.value=locations[key]||"unspecified";select.onchange=()=>{locations[key]=select.value;approved="";updateMap();};
+    label.append(select);return label;
+  });
+  byId("side-fields").replaceChildren(...nodes);
+}
+byId("own-words").addEventListener("input",()=>{approved="";});
 
 function show(id) {
-  for (const name of ["intro", "quiz", "result"]) byId(name).hidden = name !== id;
+  for (const name of ["intro","quiz","result","sim","compare","ai","follow"]) byId(name).hidden = name !== id;
   window.scrollTo(0, 0);
+  if (!["intro","quiz","result"].includes(id)) byId(id).querySelector("h1").focus({preventScroll:true});
 }
 
 function focusTitle(id) {
@@ -46,12 +89,20 @@ function syncChoices() {
     input.checked = answers[step].includes(input.value);
   }
   byId("next").disabled = answers[step].length === 0;
+  syncFace();
 }
 
 function report(doctor = false) {
   show("result");
   const rows = summarize(answers);
-  const face = rows.find(row => row.key === "face");
+  const face = {values:faceLabels()};
+  mapFace(byId("report-map"),answers[1],locations);
+  byId("report-words").textContent=note() ? "我的補充　"+note() : "";
+  byId("report-words").hidden=!note();
+  byId("goal-text").textContent=goal;
+  byId("goal-box").hidden=!goal;
+  byId("approved-text").textContent=approved;
+  byId("approved-box").hidden=!approved;
   byId("face-values").replaceChildren(...face.values.map(label => {
     const item = document.createElement("li");
     item.textContent = label;
@@ -79,6 +130,10 @@ function report(doctor = false) {
 }
 
 byId("choices").addEventListener("change", event => {
+  approved="";
+  if(step===1&&questions[1].exclusive.includes(event.target.value)&&event.target.checked){
+    byId("own-words").value="";locations={};
+  }
   answers[step] = choose(questions[step], answers[step], event.target.value);
   syncChoices();
 });
@@ -98,6 +153,8 @@ byId("edit").addEventListener("click", () => showQuestion(0));
 byId("print").addEventListener("click", () => window.print());
 byId("restart").addEventListener("click", () => {
   answers = emptyAnswers();
-  completedOn = "";
+  completedOn = "";locations={};goal="";approved="";
+  byId("own-words").value="";resetExperience();
+  for(const id of ["report-words","goal-text","approved-text","face-values","context"])byId(id).replaceChildren();
   showQuestion(0);
 });
