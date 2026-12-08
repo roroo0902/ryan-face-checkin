@@ -15,6 +15,11 @@ const notice = byId("notice");
 const preview = byId("preview");
 const save = byId("save");
 const copyImage = byId("copy-image");
+const shareCard = byId("share-card");
+const shareJpg = byId("share-jpg");
+const postHint = byId("post-hint");
+const shareHint = postHint.textContent;
+const attachHint = "請先儲存圖文卡，再開啟文字草稿，點留言下方的相片圖示選取圖文卡。iPhone 可長按活動頁的預覽圖，選「儲存到照片」。";
 const appDraft = byId("threads-app");
 const webDraft = byId("threads");
 const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent)
@@ -27,6 +32,8 @@ let loadingPhoto = false;
 let exportRequest = 0;
 let exportURL = "";
 let exportCanvas = null;
+let shareData = null;
+let sharing = false;
 let copyingImage = false;
 let copiedCard = false;
 let renderTimer;
@@ -279,6 +286,9 @@ function invalidateExport() {
   clearTimeout(renderTimer);
   ++exportRequest;
   exportCanvas = null;
+  shareData = null;
+  shareCard.disabled = true;
+  shareJpg.disabled = true;
   copyImage.disabled = true;
   save.removeAttribute("href");
   save.setAttribute("aria-disabled", "true");
@@ -301,6 +311,13 @@ function scheduleRender() {
       exportURL = URL.createObjectURL(blob);
       preview.src = save.href = exportURL;
       exportCanvas = canvas;
+      shareData = prepareShare(blob);
+      shareCard.hidden = !shareData;
+      shareCard.disabled = sharing || !shareData;
+      byId("share-help").hidden = !shareData?.text;
+      shareJpg.disabled = sharing || !shareData?.text;
+      postHint.textContent = !shareData ? attachHint : shareData.text ? shareHint
+        : "在分享選單選 Threads。留言已印在圖上，如需貼文文字，可點「複製留言」。清單沒有 Threads 時，先儲存圖文卡，再從草稿的相片圖示加入。";
       copyImage.disabled = copyingImage;
       save.setAttribute("aria-disabled", "false");
       updatePreview();
@@ -368,6 +385,44 @@ function manualImageCopy() {
   notice.textContent = "請長按上方圖文卡選「拷貝」，再到 Threads 草稿貼上。也可以儲存圖片，在草稿按相片圖示加入。";
 }
 
+function prepareShare(blob) {
+  if (!navigator.share || !navigator.canShare || !window.File) return null;
+  const name = photo ? "一日店長-合照圖文卡.jpg" : "一日店長-留言小卡.jpg";
+  const files = [new File([blob], name, {type: blob.type})];
+  const text = draftText();
+  try {
+    if (!navigator.canShare({files})) return null;
+    if (text && navigator.canShare({files, text})) return {files, text};
+    return {files};
+  } catch {
+    return null;
+  }
+}
+
+async function shareExport(event) {
+  if (!shareData || sharing) return;
+  sharing = true;
+  shareCard.disabled = true;
+  shareJpg.disabled = true;
+  notice.textContent = "";
+  try {
+    // The export is ready before the tap so opening the share sheet keeps user activation.
+    const data = event.currentTarget === shareJpg ? {files: shareData.files} : shareData;
+    await navigator.share(data);
+    notice.textContent = "若 Threads 草稿只有圖，可回來點「複製留言」，再貼到草稿。";
+  } catch (error) {
+    notice.textContent = error.name === "AbortError"
+      ? "分享已關閉。圖文卡還在，可以再分享或先儲存。"
+      : attachHint;
+  } finally {
+    sharing = false;
+    shareCard.disabled = !shareData;
+    shareJpg.disabled = !shareData?.text;
+  }
+}
+shareCard.addEventListener("click", shareExport);
+shareJpg.addEventListener("click", shareExport);
+
 copyImage.addEventListener("click", async () => {
   if (!exportCanvas || copyingImage) return;
   if (!window.ClipboardItem || !navigator.clipboard?.write) {
@@ -389,8 +444,8 @@ copyImage.addEventListener("click", async () => {
       notice.textContent = "圖片已變更，請再複製一次目前的圖文卡。";
     } else if (isAppleMobile) {
       notice.textContent = appDraft.hasAttribute("href")
-        ? "圖文卡已複製。點「開啟 Threads App」，再長按留言末尾選「貼上」。"
-        : "圖文卡已複製。選一句或寫下留言後，就能點「開啟 Threads App」。";
+        ? "圖文卡已複製。點「開啟 Threads 文字草稿」，再長按留言末尾選「貼上」。"
+        : "圖文卡已複製。選一句或寫下留言後，就能開啟文字草稿。";
     } else {
       const intent = webDraft.getAttribute("href");
       if (intent) {
@@ -410,12 +465,10 @@ copyImage.addEventListener("click", async () => {
 if (isAppleMobile) {
   // Launch the composer from the user's tap. Never send a successful image copy to the website.
   appDraft.hidden = false;
-  copyImage.className = "secondary";
   copyImage.textContent = "複製圖文卡";
-  save.after(webDraft);
-  webDraft.className = "save-link web-fallback";
+  copyImage.after(webDraft);
+  webDraft.className = "save-link";
   webDraft.textContent = "使用 Threads 網頁版";
-  byId("post-hint").textContent = "照片、貼圖和留言會合成一張圖文卡。先複製圖文卡，再開啟 Threads App，長按留言末尾選「貼上」。";
   appDraft.addEventListener("click", () => {
     if (appDraft.hasAttribute("href")) {
       notice.textContent = "若手機詢問是否打開 Threads，請選「打開」。若仍停在這裡，請用 Safari 開啟活動頁後再試。";
@@ -438,7 +491,7 @@ byId("copy").addEventListener("click", async () => {
   if (!text) return;
   try {
     await navigator.clipboard.writeText(text);
-    notice.textContent = "已複製留言，可以貼到 IG。";
+    notice.textContent = "留言已複製，可貼到 Threads 或 IG。";
   } catch {
     const fallback = byId("copy-fallback");
     fallback.value = text;

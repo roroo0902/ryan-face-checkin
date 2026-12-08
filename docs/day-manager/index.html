@@ -12,9 +12,9 @@
   <meta property="og:image" content="https://roroo0902.github.io/ryan-face-checkin/day-manager/art/market.webp">
   <title>今天見到妳了！｜鹹水雞一日店長</title>
   <link rel="icon" href="./art/wave.webp" type="image/webp">
-  <link rel="stylesheet" href="./style.css?v=meet-app-tap-1">
+  <link rel="stylesheet" href="./style.css?v=meet-file-share-1">
   <script src="./captions.js?v=meet-1" defer></script>
-  <script src="./app.js?v=meet-bundle-1" defer></script>
+  <script src="./app.js?v=meet-file-share-1" defer></script>
 </head>
 <body>
  <main>
@@ -67,17 +67,25 @@
     </section>
     <section class="publish" aria-label="分享紀念圖與留言">
      <div class="publish-actions">
-      <a class="primary" id="threads-app" hidden>開啟 Threads App <i class="out" aria-hidden="true"></i></a>
-      <button type="button" class="primary" id="copy-image" disabled>複製圖文卡並開啟 Threads</button>
+      <button type="button" class="primary" id="share-card" disabled>分享圖文卡</button>
+      <a class="secondary" id="threads-app" hidden>開啟 Threads 文字草稿 <i class="out" aria-hidden="true"></i></a>
       <a class="secondary" id="threads" href="https://www.threads.com/intent/post" rel="noreferrer">開啟文字草稿 <i class="out" aria-hidden="true"></i></a>
      </div>
-     <p class="hint" id="post-hint">想附圖，點「複製圖文卡並開啟 Threads」，在草稿長按留言末尾選「貼上」。留言會帶上 @winnieee_1001。</p>
-     <a class="save-link" id="save" download="今天見到妳了.jpg" aria-disabled="true">儲存留言小卡</a>
+     <p class="hint" id="post-hint">點「分享圖文卡」，在分享選單選 Threads，再確認草稿裡有照片。若只收到照片，可用「複製留言」補上文字。</p>
+     <div class="card-tools">
+      <a class="save-link" id="save" download="今天見到妳了.jpg" aria-disabled="true">儲存留言小卡</a>
+      <button class="save-link" id="copy" type="button">複製留言</button>
+      <button type="button" class="save-link" id="copy-image" disabled>複製圖文卡並開啟 Threads</button>
+     </div>
+     <textarea hidden id="copy-fallback" aria-label="可複製的完整留言" readonly></textarea>
      <p id="notice" role="status"></p>
+     <details id="share-help" hidden><summary>分享選單裡找不到 Threads？</summary>
+      <div class="ig"><button type="button" id="share-jpg" disabled>只分享 JPG 圖片</button></div>
+      <p class="hint">留言和標記已印在圖上。若清單仍沒有 Threads，請先儲存圖文卡，再開啟文字草稿，點相片圖示加入。</p>
+     </details>
      <details><summary>分享至 IG 限時動態</summary>
-      <div class="ig"><button id="copy" type="button">複製留言</button><a href="https://www.instagram.com/" target="_blank" rel="noreferrer">開啟 IG ↗</a></div>
-      <p class="hint">開啟限時動態，選剛儲存的圖，再貼上留言。</p>
-      <textarea hidden id="copy-fallback" aria-label="可複製的完整留言" readonly></textarea>
+      <div class="ig"><a href="https://www.instagram.com/" target="_blank" rel="noreferrer">開啟 IG ↗</a></div>
+      <p class="hint">先儲存圖文卡、複製留言，再開啟限時動態選圖。</p>
      </details>
     </section>
    </div>

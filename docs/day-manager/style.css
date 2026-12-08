@@ -158,8 +158,9 @@ textarea {
 .primary { background: var(--forest); color: #fffcf3; box-shadow: 0 2px 0 #142f20; }
 .secondary { border: 1px solid #b7c7ac; background: #eef2e4; }
 .save-link { display: inline-flex; align-items: center; min-height: 44px; font-size: .88rem; font-weight: 650; text-decoration: underline; }
-.web-fallback { margin-inline-start: 16px; }
-#copy-image:disabled, [aria-disabled=true] { opacity: .55; cursor: default; }
+.card-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 0 16px; }
+.card-tools button { padding: 0; }
+.publish button:disabled, [aria-disabled=true] { opacity: .55; cursor: default; }
 .hint, #notice { margin-top: 9px; color: var(--muted); font-size: .81rem; line-height: 1.65; }
 #notice:not(:empty) { border-left: 3px solid #90aa76; padding: 5px 9px; background: #f0f3e6; }
 #notice:empty { display: none; }
