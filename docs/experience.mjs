@@ -1,6 +1,6 @@
 import {scenarios,features,describeGoal} from "./scenarios.mjs";
 import {readPhoto,linkSlider} from "./photos.mjs";
-import {requestAI,apiOrigin} from "./api.mjs";
+import {requestAI,apiOrigin} from "./api.mjs?v=20261208-1";
 const el = id => document.getElementById(id);
 const sample = key => "./assets/" + key + ".webp";
 const image = (src,alt="") => Object.assign(document.createElement("img"),{src,alt});

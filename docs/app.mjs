@@ -2,8 +2,8 @@ import {questions, emptyAnswers, choose, summarize} from "./model.mjs";
 
 import {regions,sides,mapFace,togglePoint} from "./face.mjs";
 import {topics,formatVisitSummary,makeSummaryFile} from "./visit.mjs";
-import {apiOrigin} from "./api.mjs";
-import {initExperience} from "./experience.mjs";
+import {apiOrigin} from "./api.mjs?v=20261208-1";
+import {initExperience} from "./experience.mjs?v=20261208-1";
 
 const byId = id => document.getElementById(id);
 let answers = emptyAnswers();
