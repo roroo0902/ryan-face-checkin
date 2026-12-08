@@ -25,7 +25,10 @@
           <p class="eyebrow"><span class="rule"></span>候診自評</p>
           <h1>減重期間<br><span>臉部變化自評</span></h1>
           <p class="lead">最近照鏡子時，你注意到哪些變化？用四個問題記下自己的觀察，回診時一起和醫師聊聊。</p>
-          <button id="start" class="primary" type="button">開始填寫</button>
+          <div class="entry-actions">
+            <button id="start" class="primary" type="button">開始填寫</button>
+            <button id="home-follow" class="secondary" type="button">直接比較回診照片</button>
+          </div>
           <p class="privacy">共 4 題・免填姓名與電話・可略過照片體驗</p>
         </div>
         <aside class="folio" aria-label="門診摘要包含的項目">
@@ -86,6 +89,11 @@
         <button id="finish" class="secondary" type="button">結束並清除資料</button>
         <a class="secondary export-summary" download>下載文字摘要</a>
       </div>
+      <aside id="return-visit" aria-labelledby="return-title">
+        <h2 id="return-title">準備下次回診</h2>
+        <p>需要安排回診？可先致電詢問門診時段，當天帶著這份摘要與醫師討論。</p>
+        <a href="tel:+886425620280">致電瑞恩中醫　04-2562-0280</a>
+      </aside>
       <p id="download-status" class="note" role="status"></p>
       <button id="restart" class="text-link restart" type="button">清除本次資料並重新填寫</button>
     </section>
@@ -121,7 +129,7 @@
         <small>請先確認內容。此次不會傳送照片，OpenAI 預設的濫用監控資料可能保留最多 30 天。</small></div>
       <div class="actions"><button id="generate-text" class="primary" disabled>產生整理草稿</button><button id="original-only" class="secondary">使用原始摘要</button></div>
       <p id="ai-status" class="status" role="status"></p>
-      <div id="draft-box" class="observation" hidden><h2>AI 整理草稿</h2><p id="draft-text" class="multiline"></p><button id="confirm-draft" class="primary">確認草稿，出示給醫師</button></div>
+      <div id="draft-box" class="observation" hidden><h2>AI 整理草稿</h2><label for="draft-text">請核對部位、左右側與數字，可直接修改草稿。</label><textarea id="draft-text" maxlength="1600" rows="5"></textarea><button id="confirm-draft" class="primary">確認草稿，出示給醫師</button></div>
     </section>
     <section id="follow" class="panel experience" hidden>
       <p class="eyebrow">本機比較</p><h1 tabindex="-1">回診實照比較</h1>
@@ -132,7 +140,7 @@
       </div>
       <div id="follow-swipe-box" hidden><div class="compare-stage"><img id="follow-new" class="layer" alt="本次實照"><img id="follow-old" class="layer" alt="首次實照"><div class="divider"></div><input type="range" id="follow-swipe" min="0" max="100" value="50" aria-label="滑動比較兩次實照"></div><div class="pair-caption"><span id="first-caption"></span><span id="last-caption"></span></div></div>
       <p id="follow-status" class="status" role="status"></p>
-      <div class="actions"><button class="primary go-report">返回摘要</button><button id="clear-follow" class="secondary">清除兩張照片</button></div>
+      <div class="actions"><button class="primary" id="exit-follow">返回摘要</button><button id="clear-follow" class="secondary">清除兩張照片</button></div>
     </section>
     <noscript>請開啟瀏覽器的 JavaScript 以填寫這份自評。</noscript>
   </main>

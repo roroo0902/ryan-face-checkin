@@ -169,6 +169,7 @@ function report(doctor = false) {
   byId("result").classList.toggle("doctor", doctor);
   byId("result-actions").hidden = doctor;
   byId("restart").hidden = doctor;
+  byId("return-visit").hidden = doctor;
   byId("visit-editor").hidden = doctor;
   byId("consultation-note").hidden = doctor;
   byId("remove-goal").hidden = doctor;

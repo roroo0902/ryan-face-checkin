@@ -140,7 +140,7 @@ export function initExperience({show,report,sourceFacts,saveGoal,saveText}) {
     show("ai");
   };
   el("try-ai").onclick=openText;
-  el("text-consent").onchange=()=>{invalidate();draft="";el("draft-box").hidden=true;el("generate-text").disabled=!checkedText();};
+  el("text-consent").onchange=()=>{invalidate();draft="";el("draft-text").value="";el("ai-status").textContent="";el("draft-box").hidden=true;el("generate-text").disabled=!checkedText();};
   el("generate-text").onclick=async()=>{
     if(!onlineAI||!checkedText())return;
     const call=startCall(),timer=setTimeout(()=>call.controller.abort(),40000);
@@ -149,14 +149,31 @@ export function initExperience({show,report,sourceFacts,saveGoal,saveText}) {
       const data=await requestAI("/summary",{facts:sourceFacts(),consent:true},call.controller.signal);
       if(call.id!==sequence)return;
       if(typeof data.text!=="string"||!data.text.trim())throw new Error("未取得草稿，請使用原始摘要。");
-      draft=data.text;el("draft-text").textContent=draft;el("draft-box").hidden=false;el("ai-status").textContent="";
+      draft=data.text.trim();el("draft-text").value=draft;el("confirm-draft").disabled=false;el("draft-box").hidden=false;el("ai-status").textContent="";
     }catch(e){if(call.id===sequence)el("ai-status").textContent=e.name==="AbortError"?"等待逾時，仍可使用原始摘要。":e.message;}
     finally{clearTimeout(timer);if(call.id===sequence)el("generate-text").disabled=!checkedText();}
+  };
+  el("draft-text").oninput = () => {
+    draft = el("draft-text").value.trim();
+    el("confirm-draft").disabled = !draft;
   };
   el("confirm-draft").onclick=()=>{if(draft&&checkedText()){saveText(draft);invalidate();report(true);}};
   el("original-only").onclick=()=>{invalidate();saveText("");report(true);};
   for(const btn of document.querySelectorAll(".go-report"))btn.onclick=()=>{invalidate();report();};
-  el("try-follow").onclick=()=>show("follow");
+  let enteredFromHome = false;
+  function openFollow(fromHome) {
+    enteredFromHome = fromHome;
+    el("exit-follow").textContent = fromHome ? "清除照片並返回首頁" : "返回摘要";
+    show("follow");
+  }
+  el("try-follow").onclick = () => openFollow(false);
+  el("home-follow").onclick = () => openFollow(true);
+  el("exit-follow").onclick = () => {
+    if (!enteredFromHome) return report();
+    clearFollow();
+    show("intro");
+    el("home-follow").focus();
+  };
   function refreshFollow(){
     const first=el("first-preview"),last=el("last-preview"),a=el("first-date").value,b=el("last-date").value;
     const wrong=a&&b&&a>b;
@@ -188,7 +205,7 @@ export function initExperience({show,report,sourceFacts,saveGoal,saveText}) {
   return function reset(){
     invalidate();clearFollow();photoVersion.portrait++;personal=original=goal=draft="";
     el("portrait-file").value="";clearImg(el("portrait-preview"));el("photo-consent").checked=false;
-    el("text-consent").checked=false;el("ai-source").textContent="";el("draft-text").textContent="";
+    el("text-consent").checked=false;el("ai-source").textContent="";el("draft-text").value="";
     el("before-stage").removeAttribute("src");el("after-stage").replaceChildren();
     document.querySelector('input[name="source"][value="sample"]').checked=true;
     el("sim-mode").value="contour";refreshTargets();
