@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f4e9">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="瑞恩中醫一日店長活動。拍張合照，分享到 Instagram 或 Threads。">
+  <title>一日店長拍照亭｜瑞恩中醫</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header><div class="mast"><span class="brand"><i aria-hidden="true">瑞</i>瑞恩中醫診所</span><a href="https://www.threads.com/@tedhuanghuang" target="_blank" rel="noopener noreferrer">@tedhuanghuang ↗</a></div></header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <h1 id="title">一日店長<br><em>拍照亭</em></h1>
+      <p>今天，店長換人當。<br>拍下你眼中的店長，留一句評語。</p>
+      <div class="social">
+        <a href="https://www.threads.com/@tedhuanghuang" target="_blank" rel="noopener noreferrer">追蹤 Threads ↗</a>
+        <a href="https://www.instagram.com/tedhuanghuang/" target="_blank" rel="noopener noreferrer">追蹤 IG ↗</a>
+      </div>
+    </section>
+    <section class="booth" aria-label="活動相機">
+      <div class="photo-card">
+        <div class="frame" id="frame">
+          <div class="guides" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <div id="empty"><span class="camera-mark" aria-hidden="true"><i></i></span><span>你的活動照片</span></div>
+          <img id="photo" alt="你的活動照片預覽" hidden>
+        </div>
+        <div class="strip"><span>瑞恩中醫 · 一日店長</span><span aria-hidden="true">✳</span></div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="take" type="button">開啟相機</button>
+        <button class="secondary" id="choose" type="button">從相簿選照片</button>
+      </div>
+      <input type="file" accept="image/*" capture="environment" id="camera" hidden>
+      <input type="file" accept="image/*" id="album" hidden>
+      <p class="note">照片只在這台裝置準備，由你決定是否分享。</p>
+      <p class="notice" id="notice" role="status" aria-live="polite"></p>
+      <section class="share" id="share" aria-labelledby="share-title" hidden>
+        <h2 id="share-title">分享這張照片</h2>
+        <div class="actions">
+          <button type="button" class="secondary destination" data-app="ig">IG 限時動態</button>
+          <button type="button" class="secondary destination" data-app="threads">Threads 貼文</button>
+        </div>
+        <div id="handoff" hidden>
+          <p id="step" role="status"></p>
+          <div class="fallback-actions">
+            <a id="save" download="一日店長合照.jpg">儲存照片</a>
+            <a id="open" target="_blank" rel="noopener noreferrer"></a>
+          </div>
+          <p class="note">iPhone 也可以長按上方照片，選「儲存到照片」。</p>
+        </div>
+        <p class="caption" id="caption">今天的一日店長，我給＿＿分！ @tedhuanghuang</p>
+        <div class="extras">
+          <button type="button" id="copy">複製打卡文字</button>
+          <button type="button" id="clear">移除照片</button>
+        </div>
+      </section>
+      <noscript>請開啟瀏覽器的 JavaScript，以使用拍照與分享功能。</noscript>
+    </section>
+  </main>
+</body>
+</html>
