@@ -128,11 +128,23 @@ function fillStickerTray() {
     tray.append(button);
   });
   byId("sticker-count").textContent = "1 / " + stickers.length;
-  for (const [id, direction] of [["prev", -1], ["next", 1]]) {
-    byId(id).addEventListener("click", () => {
-      tray.scrollBy({left: direction * Math.max(74, tray.clientWidth - 75), behavior: "smooth"});
+  const back = byId("prev");
+  const forward = byId("next");
+  function updateArrows() {
+    back.disabled = tray.scrollLeft <= 2;
+    forward.disabled = tray.scrollLeft + tray.clientWidth >= tray.scrollWidth - 2;
+  }
+  for (const [button, direction] of [[back, -1], [forward, 1]]) {
+    button.addEventListener("click", () => {
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const step = tray.children[1].offsetLeft - tray.children[0].offsetLeft;
+      const count = Math.max(1, Math.round(tray.clientWidth / step));
+      tray.scrollBy({left: direction * count * step, behavior: reduceMotion ? "instant" : "smooth"});
     });
   }
+  tray.addEventListener("scroll", updateArrows, {passive: true});
+  new ResizeObserver(updateArrows).observe(tray);
+  updateArrows();
 }
 
 function newCanvas(width, height) {

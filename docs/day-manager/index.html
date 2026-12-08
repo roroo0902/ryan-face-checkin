@@ -12,57 +12,75 @@
   <meta property="og:image" content="https://roroo0902.github.io/ryan-face-checkin/day-manager/art/market.webp">
   <title>今天見到妳了！｜鹹水雞一日店長</title>
   <link rel="icon" href="./art/wave.webp" type="image/webp">
-  <link rel="stylesheet" href="./style.css?v=meet-1">
+  <link rel="stylesheet" href="./style.css?v=meet-layout-2">
   <script src="./captions.js?v=meet-1" defer></script>
-  <script src="./app.js?v=meet-1" defer></script>
+  <script src="./app.js?v=meet-layout-2" defer></script>
 </head>
 <body>
  <main>
-  <header>
-    <p class="eyebrow"><span aria-hidden="true">＼</span> 鹹水雞一日店長 <span aria-hidden="true">／</span></p>
-    <h1>今天見到妳了<span>！</span></h1>
-    <a class="handle" href="https://www.threads.com/@winnieee_1001" target="_blank" rel="noopener noreferrer" aria-label="追蹤 @winnieee_1001 的 Threads">@winnieee_1001 ↗</a>
-  </header>
-  <div class="layout">
-   <section class="photo-section" aria-label="照片與紀念卡">
+  <div class="spread">
+   <section class="keepsake" aria-label="一日店長紀念照">
+    <header class="intro">
+     <p class="eyebrow">鹹水雞一日店長</p>
+     <h1>今天見到妳了<span>！</span></h1>
+     <a class="handle" href="https://www.threads.com/@winnieee_1001" target="_blank" rel="noreferrer" aria-label="追蹤 @winnieee_1001 的 Threads">@winnieee_1001 <i class="out" aria-hidden="true"></i></a>
+     <div class="stamp" aria-hidden="true"><img src="./art/paw.webp" alt=""></div>
+    </header>
     <div class="photo-frame">
      <div id="sample" class="sample">
-      <img class="cover" src="./art/market.webp" alt="夜市比心的活動示意照">
-      <img id="sample-sticker" class="sample-sticker" src="./art/wave.webp" alt="">
+      <img class="cover" src="./art/market.webp" alt="夜市比心的活動示意照" width="1000" height="667">
+      <img id="sample-sticker" class="sample-sticker" src="./art/wave.webp" alt="" width="240" height="240">
       <span class="sample-label">示意照</span>
      </div>
      <img id="preview" alt="可儲存的貼圖照片或留言小卡預覽" hidden>
-     <div class="photo-tools"><button id="take" type="button">拍照</button><span aria-hidden="true">／</span><button id="choose" type="button">選照片</button><button id="clear" type="button" hidden>移除照片</button></div>
+     <div class="photo-tools">
+      <button id="take" type="button"><i class="camera-icon" aria-hidden="true"></i>拍照</button>
+      <button id="choose" type="button"><i class="album-icon" aria-hidden="true"></i>從相簿選照片</button>
+     </div>
     </div>
     <input id="camera" type="file" accept="image/*" capture="user" hidden>
     <input id="album" type="file" accept="image/*" hidden>
-    <div class="photo-note"><span>照片只在你的裝置處理</span><button type="button" id="card-mode" aria-pressed="false">預覽留言小卡</button></div>
+    <div class="photo-note"><span>照片只在你的裝置處理</span>
+     <button type="button" id="card-mode" aria-pressed="false">預覽留言小卡</button>
+     <button type="button" id="clear" hidden>移除照片</button>
+    </div>
    </section>
-   <section class="editor" aria-label="編輯見面留言">
-    <div class="section-heading"><h2 id="caption-heading">想跟妳說</h2><button class="shuffle" type="button" id="reroll"><span aria-hidden="true">⟳</span> 換三句</button></div>
-    <div role="radiogroup" aria-labelledby="caption-heading" id="choices">
+   <div class="editor">
+    <section class="message-block" aria-labelledby="caption-heading">
+     <div class="section-heading"><h2 id="caption-heading">想跟妳說</h2><button class="shuffle" type="button" id="reroll"><span aria-hidden="true">⟳</span> 換三句</button></div>
+     <div role="radiogroup" aria-labelledby="caption-heading" id="choices">
       <div id="suggestions"></div>
-      <label class="custom-line"><input type="radio" name="caption" id="pick-custom"> 我想自己寫</label>
-    </div>
-    <textarea id="custom-caption" rows="2" maxlength="360" aria-label="我想自己寫的留言" placeholder="有句話想親自跟妳說…" hidden></textarea>
-    <div class="section-heading sticker-heading"><h2 id="sticker-heading">選一張心情貼圖</h2><span id="sticker-count"></span></div>
-    <div class="sticker-tray">
-      <button type="button" class="arrow" id="prev" aria-label="往前看貼圖">‹</button>
-      <div id="stickers" role="group" aria-labelledby="sticker-heading"></div>
-      <button type="button" class="arrow" id="next" aria-label="往後看貼圖">›</button>
-    </div>
-    <a class="primary" id="threads" href="https://www.threads.com/intent/post" rel="noreferrer">開啟 Threads 草稿 <span aria-hidden="true">↗</span></a>
-    <a class="secondary" id="save" download="今天見到妳了.jpg" aria-disabled="true">儲存留言小卡</a>
-    <p class="hint">文字會帶上 @winnieee_1001。想附圖，先儲存，再到草稿選照片。</p>
-    <p id="notice" role="status"></p>
-    <details><summary>分享至 IG 限時動態</summary>
-     <div class="ig"><button id="copy" type="button">複製留言</button><a href="https://www.instagram.com/" target="_blank" rel="noreferrer">開啟 IG ↗</a></div>
-     <p class="hint">開啟限時動態，選剛儲存的圖，再貼上留言。</p>
-     <textarea hidden id="copy-fallback" aria-label="可複製的完整留言" readonly></textarea>
-    </details>
-   </section>
+      <label class="custom-line"><input type="radio" name="caption" id="pick-custom"><span>我想自己寫</span></label>
+     </div>
+     <textarea id="custom-caption" rows="2" maxlength="360" aria-label="我想自己寫的留言" placeholder="有句話想親自跟妳說…" hidden></textarea>
+    </section>
+    <section class="sticker-block" aria-labelledby="sticker-heading">
+     <div class="section-heading">
+      <h2 id="sticker-heading">選一張心情貼圖</h2>
+      <div class="tray-tools">
+       <span id="sticker-count"></span>
+       <button type="button" class="arrow" id="prev" aria-label="往前看貼圖"><i aria-hidden="true"></i></button>
+       <button type="button" class="arrow" id="next" aria-label="往後看貼圖"><i aria-hidden="true"></i></button>
+      </div>
+     </div>
+     <div id="stickers" role="group" aria-labelledby="sticker-heading"></div>
+    </section>
+    <section class="publish" aria-label="分享紀念圖與留言">
+     <div class="publish-actions">
+      <a class="primary" id="threads" href="https://www.threads.com/intent/post" rel="noreferrer">開啟 Threads 草稿 <i class="out" aria-hidden="true"></i></a>
+      <a class="secondary" id="save" download="今天見到妳了.jpg" aria-disabled="true">儲存留言小卡</a>
+     </div>
+     <p class="hint">留言會帶上 @winnieee_1001。想附圖，先儲存，再到草稿選照片。</p>
+     <p id="notice" role="status"></p>
+     <details><summary>分享至 IG 限時動態</summary>
+      <div class="ig"><button id="copy" type="button">複製留言</button><a href="https://www.instagram.com/" target="_blank" rel="noreferrer">開啟 IG ↗</a></div>
+      <p class="hint">開啟限時動態，選剛儲存的圖，再貼上留言。</p>
+      <textarea hidden id="copy-fallback" aria-label="可複製的完整留言" readonly></textarea>
+     </details>
+    </section>
+   </div>
   </div>
-  <footer><a href="https://www.threads.com/@winnieee_1001" target="_blank" rel="noreferrer">追蹤 Threads ↗</a><span>·</span><a href="https://www.instagram.com/winnieee_1001/" target="_blank" rel="noreferrer">追蹤 IG ↗</a></footer>
+  <footer><a href="https://www.threads.com/@winnieee_1001" target="_blank" rel="noreferrer">追蹤 Threads <i class="out" aria-hidden="true"></i></a><a href="https://www.instagram.com/winnieee_1001/" target="_blank" rel="noreferrer">追蹤 IG <i class="out" aria-hidden="true"></i></a></footer>
   <noscript>請開啟 JavaScript，才能製作貼圖照片與 Threads 草稿。</noscript>
  </main>
 </body>
