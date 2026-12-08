@@ -67,11 +67,11 @@ let remaining = [];
 function updateCaption() {
   const picked = suggestions.find((option) => option.checked);
   const text = customChoice.checked ? customText.value.trim() : (picked?.value || "");
-  const tagged = text && !/@tedhuanghuang(?![a-z0-9._])/i.test(text) ? text + " @tedhuanghuang" : text;
-  caption.textContent = tagged;
+  const instagramCaption = text && !/@tedhuanghuang(?![a-z0-9._])/i.test(text) ? text + " @tedhuanghuang" : text;
+  caption.textContent = instagramCaption;
   caption.hidden = true;
-  get("copy").disabled = !tagged;
-  get("threads-post").href = "https://www.threads.com/intent/post" + (tagged ? "?text=" + encodeURIComponent(tagged) : "");
+  get("copy").disabled = !text;
+  get("threads-post").href = "https://www.threads.com/intent/post" + (text ? "?text=" + encodeURIComponent(text) : "");
 }
 
 function showNewSuggestions() {
