@@ -8,8 +8,8 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="瑞恩中醫一日店長活動。拍張合照，分享到 Instagram 或 Threads。">
   <title>一日店長拍照亭｜瑞恩中醫</title>
-  <link rel="stylesheet" href="./style.css">
-  <script src="./app.js" defer></script>
+  <link rel="stylesheet" href="./style.css?v=direct-1">
+  <script src="./app.js?v=direct-1" defer></script>
 </head>
 <body>
   <header><div class="mast"><span class="brand"><i aria-hidden="true">瑞</i>瑞恩中醫診所</span><a href="https://www.threads.com/@tedhuanghuang" target="_blank" rel="noopener noreferrer">@tedhuanghuang ↗</a></div></header>
@@ -41,20 +41,15 @@
       <p class="notice" id="notice" role="status" aria-live="polite"></p>
       <section class="share" id="share" aria-labelledby="share-title" hidden>
         <h2 id="share-title">分享這張照片</h2>
+        <p class="note">用網頁拍照後，請先儲存照片。iPhone 也可長按預覽圖儲存到「照片」。</p>
         <div class="actions">
-          <button type="button" class="secondary destination" data-app="ig">IG 限時動態</button>
-          <button type="button" class="secondary destination" data-app="threads">Threads 貼文</button>
+          <a class="secondary" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">開啟 Instagram ↗</a>
+          <a class="secondary" id="threads-post" href="https://www.threads.com/intent/post" target="_blank" rel="noopener noreferrer">到 Threads 貼文 ↗</a>
         </div>
-        <div id="handoff" hidden>
-          <p id="step" role="status"></p>
-          <div class="fallback-actions">
-            <a id="save" download="一日店長合照.jpg">儲存照片</a>
-            <a id="open" target="_blank" rel="noopener noreferrer"></a>
-          </div>
-          <p class="note">iPhone 也可以長按上方照片，選「儲存到照片」。</p>
-        </div>
-        <p class="caption" id="caption">今天的一日店長，我給＿＿分！ @tedhuanghuang</p>
+        <p class="note">IG 開啟後選「＋」→「限時動態」。兩個平台都從相簿加入照片。</p>
+        <p class="caption" id="caption">今日店長我給一百分 @tedhuanghuang</p>
         <div class="extras">
+          <a id="save" download="一日店長合照.jpg">儲存照片</a>
           <button type="button" id="copy">複製打卡文字</button>
           <button type="button" id="clear">移除照片</button>
         </div>

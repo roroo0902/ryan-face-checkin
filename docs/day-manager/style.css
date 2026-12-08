@@ -27,16 +27,15 @@ h1 em{font-style:normal;color:var(--red)}
 .camera-mark:before{position:absolute;content:"";background:#325246;border:2px solid #efdfb7;border-bottom:0;width:21px;height:6px;top:-8px;left:8px;border-radius:4px 4px 0 0}
 .camera-mark i{width:21px;height:21px;border:2px solid #efdfb7;border-radius:50%}
 .strip{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;font:600 13px/1.5 Georgia,"Songti TC",serif;letter-spacing:.06em}.strip span+span{color:var(--red);font-size:22px;line-height:1}
-.actions,.fallback-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.actions{margin-top:16px}
-.actions button,.fallback-actions a{display:grid;place-items:center;text-align:center;min-height:49px;border:1px solid var(--ink);border-radius:9px;line-height:1.3;padding:9px;font-weight:700;text-decoration:none}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.actions{margin-top:16px}
+.actions button,.actions a{display:grid;place-items:center;text-align:center;min-height:49px;border:1px solid var(--ink);border-radius:9px;line-height:1.3;padding:9px;font-weight:700;text-decoration:none}
 .primary{background:var(--ink);color:white}.secondary{background:transparent}
-.secondary:hover,.fallback-actions a:hover{background:#e9ede0}.primary:hover{background:#284e43}
+.secondary:hover{background:#e9ede0}.primary:hover{background:#284e43}
 .note,.notice{font-size:13px;line-height:1.65}.note{color:var(--muted);margin:8px 0}.notice{margin:10px 0;color:#76351f}.notice:empty{margin:0}
 .share{border-top:1px solid var(--rule);margin-top:17px;padding-top:16px}
 h2{font-size:21px;margin:0;letter-spacing:.01em}
-.share .actions{margin-top:8px}#handoff{background:#ebeedd;border-radius:9px;padding:13px;margin-top:12px}
-#step{margin:0 0 10px;font-size:15px}.fallback-actions a{background:#fffdf5;min-height:43px;font-size:14px}
+.share .actions{margin-top:8px}
 .caption{margin:15px 0 3px;font-size:15px}
-.extras{display:flex;gap:18px;justify-content:space-between;flex-wrap:wrap}.extras button{padding:8px 0;min-height:40px;border:0;background:none;font-size:14px;text-decoration:underline;text-underline-offset:4px}
+.extras{display:flex;gap:18px;justify-content:space-between;flex-wrap:wrap}.extras button,.extras a{padding:8px 0;min-height:40px;border:0;background:none;font-size:14px;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:720px){.mast{min-height:55px}main{display:block;padding-block:19px 35px}.intro{padding:0}.intro h1{font-size:clamp(36px,9vw,55px);line-height:1.25}.intro h1 br{display:none}.intro h1 em{margin-left:.1em}.intro p{font-size:15px;margin:6px 0 4px}.intro p br{display:none}.social{gap:16px;margin-bottom:14px}.social a{padding:3px 0}.photo-card{padding:8px 8px 0}.booth{max-width:520px}.frame{aspect-ratio:4/2.8}.strip{padding-block:6px}.actions{margin-top:12px}}
 @media(max-width:360px){.mast,main{padding-inline:12px}.brand{font-size:13px}.brand i{display:none}}
