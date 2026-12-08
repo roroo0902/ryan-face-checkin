@@ -1,205 +1,326 @@
 "use strict";
 
-const get = (id) => document.getElementById(id);
-const camera = get("camera");
-const album = get("album");
-const photo = get("photo");
-const sharePanel = get("share");
-const message = get("notice");
-const suggestions = Array.from(document.querySelectorAll("#suggestions input"));
-const customChoice = get("pick-custom");
-const customText = get("custom-caption");
-const caption = get("caption");
-const captions = [
-  "今日店長我給一百分",
-  "誰同意讓今天的店長再當一天？我先舉手。",
-  "今日考核只有一題。還想不想再拍一張？想。",
-  "店長請簽收，你今天的成績單是一張照片。",
-  "這張留著，以後可以說我認識當過店長的人。",
-  "說好只挑一張發，結果我還在相簿裡選。",
-  "相簿裡多了一位店長，這張就叫《上班中》。",
-  "如果這張是電影海報，片名就叫《店長請看鏡頭》。",
-  "幫店長想個出場音樂，這張照片就完整了。",
-  "一日店長的工作證，可以用這張當大頭照嗎？",
-  "假裝自己是攝影師三秒。店長，看這邊！",
-  "拍照亭開張，我來留一張到此一遊。",
-  "今天這張可以直接寄給未來的自己。",
-  "把瑞恩的這一天，放進我的相簿裡。",
-  "這是我的店長日限定明信片。收件人是正在滑脆的你。",
-  "今天手機裡最有紀念價值的一格，留給店長。",
-  "平常用照片記得去哪裡，這張用來記得遇到誰。",
-  "想了半天文案，還是想跟店長說聲「今天見到你真好」。",
-  "店長下班後，今天的照片還可以再看一次。",
-  "如果今天只能帶走一樣紀念品，我選這張。",
-  "來都來了，當然要留下店長的專屬劇照。",
-  "有人負責當店長，我負責把這一幕帶回家。",
-  "這張照片的主角只有一天任期，請把握時間欣賞。",
-  "請店長示範一下，除了比耶，拍照還有哪一招？",
-  "下一屆店長選舉，我提名照片裡這位。",
-  "店長的試用期只有一天，我投續約一票。",
-  "來應徵一日店長的請注意，履歷照可以照這個角度拍。",
-  "今天沒有頒獎典禮，只好在脆上把最佳店長獎頒出去。",
-  "店長的年終考核先放一邊，今天先收一個讚。",
-  "照片有了，現在就差店長的親筆簽名。",
-  "如果換你當一日店長，上任第一件事想做什麼？",
-  "這張合照要叫什麼名字？留言區交給你們。",
-  "認真問，當店長最難的是顧店，還是想拍照姿勢？",
-  "這位店長適合什麼稱號？我先提名「鏡頭擔當」。",
-  "你們拍照會比耶，還是雙手突然不知道放哪裡？",
-  "如果開放點歌，這位店長的下班曲該是哪一首？",
-  "這張適合配什麼表情符號？我先放一個 📸",
-  "有沒有人也會拍完照才想到更好的姿勢？",
-  "給這張照片加一句台詞，你會寫什麼？",
-  "如果有第二集，想看店長挑戰什麼？",
-  "今日份的瑞恩小日記，就從這張照片開始。",
-  "今天的值班表上，有一位只上這一天的店長。",
-  "在瑞恩收集到一張期間限定的日常。",
-  "瑞恩一日店長，今天這一頁由照片來寫。",
-  "瑞恩今天誰當家？答案藏在照片裡。",
-  "今天用一張照片打卡，一日店長任務完成！",
-  "這張先放上來，哪天回顧相簿還能想起今天。",
-  "對店長說一句辛苦了，順便送上一張紀念照。",
-  "手機快門按下去，普通的一天多了一個小故事。",
-  "今天的店長日記寫到這裡。散會，大家可以存照片了！"
+const byId = id => document.getElementById(id);
+const handle = "@winnieee_1001";
+const stickers = [
+  ["wave", "揮手黑貓"], ["shy", "害羞黑貓"], ["hug", "抱心黑貓"],
+  ["camera", "拍立得"], ["prints", "合照"], ["fingerheart", "指尖愛心"],
+  ["letter", "綠心信封"], ["stars", "小星光"], ["paw", "貓掌"],
+  ["apron", "黑貓店長"], ["chicken", "鹹水雞"], ["lamp", "夜市攤燈"]
 ];
-let remaining = [];
+const imageCache = new Map();
+const custom = byId("custom-caption");
+const customChoice = byId("pick-custom");
+const notice = byId("notice");
+const preview = byId("preview");
+const save = byId("save");
+let chosen = 0;
+let photo = null;
+let showCard = false;
+let photoRequest = 0;
+let loadingPhoto = false;
+let exportRequest = 0;
+let exportURL = "";
+let renderTimer;
+let options = [captions[0], captions[10], captions[20]];
+let deck = captions.filter(line => !options.includes(line));
 
-function formatThreadsDraft(text) {
-  if (!text) return "";
-  const closing = "店長，下次見！📸";
-  const body = text.endsWith(closing) ? text.slice(0, -closing.length).trimEnd() : text;
-  const hasMention = /(?:^|[^a-z0-9._@])@toyzlol(?![a-z0-9_]|\.[a-z0-9_])/i.test(body);
-  const tagged = hasMention ? body : [body, "@toyzlol"].filter(Boolean).join(" ");
-  return tagged + "\n" + closing;
+function stickerPath(index) {
+  return "./art/" + stickers[index][0] + ".webp";
 }
 
-function updateCaption() {
-  const picked = suggestions.find((option) => option.checked);
-  const text = customChoice.checked ? customText.value.trim() : (picked?.value || "");
-  const instagramCaption = text && !/@tedhuanghuang(?![a-z0-9._])/i.test(text) ? text + " @tedhuanghuang" : text;
-  caption.textContent = instagramCaption;
-  caption.hidden = true;
-  get("copy").disabled = !text;
-  const threadsDraft = formatThreadsDraft(text);
-  get("threads-post").href = "https://www.threads.com/intent/post" + (threadsDraft ? "?text=" + encodeURIComponent(threadsDraft) : "");
-}
-
-function showNewSuggestions() {
-  const exclude = new Set(suggestions.map((option) => option.value));
-  for (const option of suggestions) {
-    if (!remaining.length) remaining = captions.slice();
-    const choices = remaining.filter((line) => !exclude.has(line));
-    const line = choices[Math.floor(Math.random() * choices.length)];
-    remaining.splice(remaining.indexOf(line), 1);
-    exclude.add(line);
-    option.checked = false;
-    option.value = line;
-    option.nextElementSibling.textContent = line;
-  }
-  updateCaption();
-}
-
-let picture = null;
-let previewURL = "";
-let revision = 0;
-
-function setPhoto(file) {
-  const oldURL = previewURL;
-  if (file && !picture) showNewSuggestions();
-  if (!file) {
-    customText.value = "";
-    customChoice.checked = false;
-    for (const option of suggestions) option.checked = false;
-    updateCaption();
-  }
-  picture = file;
-  previewURL = file ? URL.createObjectURL(file) : "";
-  if (file) {
-    photo.src = previewURL;
-    get("save").href = previewURL;
-  } else {
-    photo.removeAttribute("src");
-    get("save").removeAttribute("href");
-  }
-  photo.hidden = !file;
-  get("empty").hidden = Boolean(file);
-  get("take").textContent = file ? "重新拍照" : "開啟相機";
-  sharePanel.hidden = !file;
-  if (oldURL) URL.revokeObjectURL(oldURL);
-}
-
-async function preparePhoto(input) {
-  const selected = input.files[0];
-  input.value = "";
-  if (!selected) return;
-  const current = ++revision;
-  sharePanel.hidden = true;
-  message.textContent = "正在準備照片…";
-  const source = URL.createObjectURL(selected);
-  try {
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
     const image = new Image();
-    await new Promise((resolve, reject) => {
-      image.onload = resolve;
-      image.onerror = reject;
-      image.src = source;
+    image.onload = () => resolve(image);
+    image.onerror = reject;
+    image.src = src;
+  });
+}
+
+function stickerImage(index) {
+  const url = stickerPath(index);
+  if (!imageCache.has(url)) {
+    imageCache.set(url, loadImage(url).catch(error => {
+      imageCache.delete(url);
+      throw error;
+    }));
+  }
+  return imageCache.get(url);
+}
+
+function selectedText() {
+  if (customChoice.checked) return custom.value.trim();
+  return byId("suggestions").querySelector("input:checked")?.value || "";
+}
+
+function draftText() {
+  const body = selectedText();
+  if (!body) return "";
+  const hasTag = /(?:^|[^a-z0-9._@])@winnieee_1001(?![a-z0-9_]|\.[a-z0-9_])/i.test(body);
+  return (hasTag ? body : body + " " + handle).trimEnd() + " 🫶";
+}
+
+function writeOptions() {
+  const container = byId("suggestions");
+  container.replaceChildren();
+  for (const [index, line] of options.entries()) {
+    const label = document.createElement("label");
+    const radio = document.createElement("input");
+    radio.type = "radio";
+    radio.name = "caption";
+    radio.value = line;
+    label.append(radio, document.createTextNode(line));
+    container.append(label);
+    radio.checked = index === 0 && !customChoice.checked;
+  }
+}
+
+function reroll() {
+  const excluded = new Set(options);
+  options = [];
+  while (options.length < 3) {
+    if (!deck.length) deck = captions.slice();
+    const eligible = deck.filter(line => !excluded.has(line));
+    const line = eligible[Math.floor(Math.random() * eligible.length)];
+    deck.splice(deck.indexOf(line), 1);
+    options.push(line);
+    excluded.add(line);
+  }
+  writeOptions();
+  updateText();
+}
+
+function updateText() {
+  custom.hidden = !customChoice.checked;
+  const text = draftText();
+  const target = byId("threads");
+  if (text) target.href = "https://www.threads.com/intent/post?text=" + encodeURIComponent(text);
+  else target.removeAttribute("href");
+  target.setAttribute("aria-disabled", String(!text));
+  byId("copy").disabled = !text;
+  byId("copy-fallback").hidden = true;
+  if (!photo) scheduleRender();
+}
+
+function fillStickerTray() {
+  const tray = byId("stickers");
+  stickers.forEach(([, name], index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "sticker";
+    button.setAttribute("aria-pressed", String(index === chosen));
+    const image = document.createElement("img");
+    image.src = stickerPath(index);
+    image.alt = "";
+    image.width = image.height = 72;
+    const label = document.createElement("span");
+    label.textContent = name;
+    button.append(image, label);
+    button.addEventListener("click", () => {
+      tray.children[chosen].setAttribute("aria-pressed", "false");
+      chosen = index;
+      button.setAttribute("aria-pressed", "true");
+      byId("sample-sticker").src = stickerPath(index);
+      byId("sticker-count").textContent = (index + 1) + " / " + stickers.length;
+      scheduleRender();
     });
-    if (current !== revision) return;
+    tray.append(button);
+  });
+  byId("sticker-count").textContent = "1 / " + stickers.length;
+  for (const [id, direction] of [["prev", -1], ["next", 1]]) {
+    byId(id).addEventListener("click", () => {
+      tray.scrollBy({left: direction * Math.max(74, tray.clientWidth - 75), behavior: "smooth"});
+    });
+  }
+}
+
+function newCanvas(width, height) {
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  return canvas;
+}
+
+function makePhoto(sticker) {
+  const canvas = newCanvas(photo.width, photo.height);
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(photo, 0, 0);
+  const edge = Math.min(canvas.width, canvas.height);
+  const size = Math.round(edge * 0.32);
+  const inset = Math.round(edge * 0.024);
+  ctx.drawImage(sticker, canvas.width - size - inset, canvas.height - size - inset, size, size);
+  return canvas;
+}
+
+function wrapText(ctx, text, width) {
+  const lines = [];
+  for (const paragraph of text.replace(/\n{3,}/g, "\n\n").split("\n")) {
+    let line = "";
+    for (const letter of paragraph) {
+      if (line && ctx.measureText(line + letter).width > width) {
+        lines.push(line.trimEnd());
+        line = "";
+      }
+      line += letter;
+    }
+    lines.push(line);
+  }
+  return lines;
+}
+
+function makeCard(sticker) {
+  const canvas = newCanvas(1000, 1260);
+  const ctx = canvas.getContext("2d");
+  const font = '42px "PingFang TC","Noto Sans CJK TC",sans-serif';
+  ctx.font = font;
+  const lines = wrapText(ctx, selectedText(), 772);
+  canvas.height = Math.max(1180, 820 + lines.length * 64);
+  const height = canvas.height;
+  ctx.fillStyle = "#f9f4e5";
+  ctx.fillRect(0, 0, 1000, height);
+  ctx.strokeStyle = "#e1ddc9";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let x = 0; x < 1000; x += 30) { ctx.moveTo(x, 0); ctx.lineTo(x, height); }
+  for (let y = 0; y < height; y += 30) { ctx.moveTo(0, y); ctx.lineTo(1000, y); }
+  ctx.stroke();
+  ctx.fillStyle = "#fffaf0";
+  ctx.strokeStyle = "#365638";
+  ctx.lineWidth = 5;
+  ctx.fillRect(43, 43, 914, height - 86);
+  ctx.strokeRect(43, 43, 914, height - 86);
+  ctx.fillStyle = "#304b30";
+  ctx.textAlign = "center";
+  ctx.font = "600 32px sans-serif";
+  ctx.fillText("鹹水雞一日店長", 500, 148);
+  ctx.font = 'bold 80px "Noto Serif CJK TC",serif';
+  ctx.fillText("今天見到妳了！", 500, 270);
+  ctx.drawImage(sticker, 314, 310, 372, 372);
+  ctx.font = font;
+  lines.forEach((line, i) => ctx.fillText(line, 500, 756 + i * 64));
+  ctx.font = "600 34px sans-serif";
+  ctx.fillStyle = "#59714d";
+  ctx.fillText(handle, 500, height - 112);
+  return canvas;
+}
+
+function updatePreview() {
+  const useExport = Boolean(photo) || showCard;
+  byId("sample").hidden = useExport && Boolean(exportURL);
+  preview.hidden = !useExport || !exportURL;
+  byId("card-mode").hidden = Boolean(photo);
+  byId("card-mode").setAttribute("aria-pressed", String(showCard));
+  byId("card-mode").textContent = showCard ? "查看示意照" : "預覽留言小卡";
+  byId("clear").hidden = !photo && !loadingPhoto;
+  save.textContent = photo ? "儲存貼圖照片" : "儲存留言小卡";
+  save.download = photo ? "今天見到妳了-貼圖照片.jpg" : "今天見到妳了-留言小卡.jpg";
+}
+
+function invalidateExport() {
+  clearTimeout(renderTimer);
+  ++exportRequest;
+  save.removeAttribute("href");
+  save.setAttribute("aria-disabled", "true");
+}
+
+function scheduleRender() {
+  invalidateExport();
+  updatePreview();
+  if (loadingPhoto) return;
+  const request = exportRequest;
+  renderTimer = setTimeout(async () => {
+    try {
+      const sticker = await stickerImage(chosen);
+      if (request !== exportRequest) return;
+      const canvas = photo ? makePhoto(sticker) : makeCard(sticker);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.91));
+      if (request !== exportRequest) return;
+      if (!blob) throw new Error("Encoding failed");
+      const oldURL = exportURL;
+      exportURL = URL.createObjectURL(blob);
+      preview.src = save.href = exportURL;
+      save.setAttribute("aria-disabled", "false");
+      updatePreview();
+      if (oldURL) URL.revokeObjectURL(oldURL);
+    } catch {
+      if (request === exportRequest) notice.textContent = "紀念圖尚未產生，請再點一次心情貼圖。";
+    }
+  }, 55);
+}
+
+async function importPhoto(input) {
+  const file = input.files[0];
+  input.value = "";
+  if (!file) return;
+  const request = ++photoRequest;
+  loadingPhoto = true;
+  invalidateExport();
+  updatePreview();
+  notice.textContent = "正在準備照片…";
+  const url = URL.createObjectURL(file);
+  try {
+    const image = await loadImage(url);
+    if (request !== photoRequest) return;
     const scale = Math.min(1, 2048 / Math.max(image.naturalWidth, image.naturalHeight));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+    const canvas = newCanvas(Math.max(1, Math.round(image.naturalWidth * scale)), Math.max(1, Math.round(image.naturalHeight * scale)));
     const ctx = canvas.getContext("2d");
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = "#fff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const jpeg = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
-    if (current !== revision) return;
-    if (!jpeg || !jpeg.size) throw new Error("Image conversion failed");
-    setPhoto(new File([jpeg], "一日店長合照.jpg", {type:"image/jpeg"}));
-    message.textContent = "照片已準備好，請選擇分享方式。";
+    photo = canvas;
+    showCard = false;
+    notice.textContent = "照片已加入。選一張貼圖，就能儲存合照。";
   } catch {
-    if (current !== revision) return;
-    sharePanel.hidden = !picture;
-    message.textContent = "無法讀取這張照片，請重新拍照，或改選 JPG、PNG 圖片。";
+    if (request === photoRequest) notice.textContent = "讀不到這張照片，請改選 JPG、PNG 圖片，或重新拍照。";
   } finally {
-    URL.revokeObjectURL(source);
+    URL.revokeObjectURL(url);
+    if (request === photoRequest) {
+      loadingPhoto = false;
+      scheduleRender();
+    }
   }
 }
 
-get("take").addEventListener("click", () => camera.click());
-get("choose").addEventListener("click", () => album.click());
-for (const input of [camera, album]) {
-  input.addEventListener("change", () => preparePhoto(input));
+for (const [button, input] of [["take", "camera"], ["choose", "album"]]) {
+  byId(button).addEventListener("click", () => byId(input).click());
+  byId(input).addEventListener("change", e => importPhoto(e.target));
 }
-get("clear").addEventListener("click", () => {
-  ++revision;
-  setPhoto(null);
-  message.textContent = "已移除照片。";
-  get("take").focus();
+byId("clear").addEventListener("click", () => {
+  ++photoRequest;
+  photo = null;
+  loadingPhoto = false;
+  showCard = false;
+  notice.textContent = "已移除照片，留言和貼圖已保留。";
+  scheduleRender();
 });
-get("reroll").addEventListener("click", showNewSuggestions);
-for (const option of suggestions) option.addEventListener("change", updateCaption);
-customChoice.addEventListener("change", () => {
-  updateCaption();
-  if (customChoice.checked) customText.focus();
+byId("card-mode").addEventListener("click", () => { showCard = !showCard; updatePreview(); });
+byId("reroll").addEventListener("click", reroll);
+byId("choices").addEventListener("change", () => {
+  updateText();
+  if (customChoice.checked) custom.focus();
 });
-function selectCustomText() {
-  customChoice.checked = true;
-  updateCaption();
-}
-customText.addEventListener("focus", selectCustomText);
-customText.addEventListener("input", selectCustomText);
-get("copy").addEventListener("click", async () => {
+custom.addEventListener("input", updateText);
+save.addEventListener("click", e => {
+  if (!save.hasAttribute("href")) { e.preventDefault(); return; }
+  if (!photo) { showCard = true; updatePreview(); }
+  notice.textContent = "已準備下載。iPhone 也可以長按上方紀念圖，選「儲存到照片」。";
+});
+byId("copy").addEventListener("click", async () => {
+  const text = draftText();
+  if (!text) return;
   try {
-    await navigator.clipboard.writeText(caption.textContent);
-    message.textContent = "已複製，可在貼文或限時動態中貼上。";
+    await navigator.clipboard.writeText(text);
+    notice.textContent = "已複製留言，可以貼到 IG。";
   } catch {
-    caption.hidden = false;
-    const range = document.createRange();
-    range.selectNodeContents(caption);
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-    message.textContent = "請長按或使用複製指令，複製已選取的文字。";
+    const fallback = byId("copy-fallback");
+    fallback.value = text;
+    fallback.hidden = false;
+    fallback.focus();
+    fallback.select();
+    notice.textContent = "請複製下方已選取的留言。";
   }
 });
+fillStickerTray();
+writeOptions();
+updateText();

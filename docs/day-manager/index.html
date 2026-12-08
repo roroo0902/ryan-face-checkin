@@ -3,70 +3,67 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f7f4e9">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="theme-color" content="#faf5e7">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="瑞恩中醫一日店長活動。拍張合照，分享到 Instagram 或 Threads。">
-  <title>一日店長拍照亭｜瑞恩中醫</title>
-  <link rel="stylesheet" href="./style.css?v=choices-50-1">
-  <script src="./app.js?v=toyzlol-closing-1" defer></script>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="在鹹水雞一日店長見面會，挑一張心情貼圖，留一句話給 @winnieee_1001。">
+  <meta property="og:title" content="今天見到妳了！｜鹹水雞一日店長">
+  <meta property="og:description" content="拍一張合照，留一句想對 @winnieee_1001 說的話。">
+  <meta property="og:image" content="https://roroo0902.github.io/ryan-face-checkin/day-manager/art/market.webp">
+  <title>今天見到妳了！｜鹹水雞一日店長</title>
+  <link rel="icon" href="./art/wave.webp" type="image/webp">
+  <link rel="stylesheet" href="./style.css?v=meet-1">
+  <script src="./captions.js?v=meet-1" defer></script>
+  <script src="./app.js?v=meet-1" defer></script>
 </head>
 <body>
-  <header><div class="mast"><span class="brand"><i aria-hidden="true">瑞</i>瑞恩中醫診所</span><a href="https://www.threads.com/@toyzlol?igshid=NTc4MTIwNjQ2YQ==" target="_blank" rel="noopener noreferrer">@toyzlol ↗</a></div></header>
-  <main>
-    <section class="intro" aria-labelledby="title">
-      <h1 id="title">一日店長<br><em>拍照亭</em></h1>
-      <p>今天，店長換人當。<br>拍下你眼中的店長，留一句評語。</p>
-      <div class="social">
-        <a href="https://www.threads.com/@toyzlol?igshid=NTc4MTIwNjQ2YQ==" target="_blank" rel="noopener noreferrer">追蹤 Threads ↗</a>
-        <a href="https://www.instagram.com/tedhuanghuang/" target="_blank" rel="noopener noreferrer">追蹤 IG ↗</a>
-      </div>
-    </section>
-    <section class="booth" aria-label="活動相機">
-      <div class="photo-card">
-        <div class="frame" id="frame">
-          <div class="guides" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-          <div id="empty"><span class="camera-mark" aria-hidden="true"><i></i></span><span>你的活動照片</span></div>
-          <img id="photo" alt="你的活動照片預覽" hidden>
-        </div>
-        <div class="strip"><span>瑞恩中醫 · 一日店長</span><span aria-hidden="true">✳</span></div>
-      </div>
-      <div class="actions">
-        <button class="primary" id="take" type="button">開啟相機</button>
-        <button class="secondary" id="choose" type="button">從相簿選照片</button>
-      </div>
-      <input type="file" accept="image/*" capture="environment" id="camera" hidden>
-      <input type="file" accept="image/*" id="album" hidden>
-      <p class="note">照片只在這台裝置準備，由你決定是否分享。</p>
-      <p class="notice" id="notice" role="status" aria-live="polite"></p>
-      <section class="share" id="share" aria-labelledby="share-title" hidden>
-        <h2 id="share-title">分享這張照片</h2>
-        <p class="note">用網頁拍照後，請先儲存照片。iPhone 也可長按預覽圖儲存到「照片」。</p>
-        <fieldset class="caption-picker">
-          <legend>選擇打卡文字</legend>
-          <div class="picker-tools"><span>從 50 句中隨機挑選</span><button type="button" id="reroll">換一組</button></div>
-          <div id="suggestions">
-              <label><input type="radio" name="caption-choice"><span></span></label>
-              <label><input type="radio" name="caption-choice"><span></span></label>
-              <label><input type="radio" name="caption-choice"><span></span></label>
-          </div>
-          <label class="custom-option"><input type="radio" name="caption-choice" id="pick-custom"><span>自行提供留言</span></label>
-          <textarea id="custom-caption" aria-label="自行提供留言" rows="2" placeholder="在這裡寫下你的留言…"></textarea>
-        </fieldset>
-        <p id="caption" hidden></p>
-        <div class="actions">
-          <a class="secondary" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">開啟 Instagram ↗</a>
-          <a class="primary" id="threads-post" href="https://www.threads.com/intent/post" target="_blank" rel="noopener noreferrer">到 Threads 發佈 ↗</a>
-        </div>
-        <p class="note">IG 開啟後選「＋」→「限時動態」。兩個平台都從相簿加入照片。</p>
-        <div class="extras">
-          <a id="save" download="一日店長合照.jpg">儲存照片</a>
-          <button type="button" id="copy" disabled>複製 IG 文字（含 @ 標記）</button>
-          <button type="button" id="clear">移除照片</button>
-        </div>
-      </section>
-      <noscript>請開啟瀏覽器的 JavaScript，以使用拍照與分享功能。</noscript>
-    </section>
-  </main>
+ <main>
+  <header>
+    <p class="eyebrow"><span aria-hidden="true">＼</span> 鹹水雞一日店長 <span aria-hidden="true">／</span></p>
+    <h1>今天見到妳了<span>！</span></h1>
+    <a class="handle" href="https://www.threads.com/@winnieee_1001" target="_blank" rel="noopener noreferrer" aria-label="追蹤 @winnieee_1001 的 Threads">@winnieee_1001 ↗</a>
+  </header>
+  <div class="layout">
+   <section class="photo-section" aria-label="照片與紀念卡">
+    <div class="photo-frame">
+     <div id="sample" class="sample">
+      <img class="cover" src="./art/market.webp" alt="夜市比心的活動示意照">
+      <img id="sample-sticker" class="sample-sticker" src="./art/wave.webp" alt="">
+      <span class="sample-label">示意照</span>
+     </div>
+     <img id="preview" alt="可儲存的貼圖照片或留言小卡預覽" hidden>
+     <div class="photo-tools"><button id="take" type="button">拍照</button><span aria-hidden="true">／</span><button id="choose" type="button">選照片</button><button id="clear" type="button" hidden>移除照片</button></div>
+    </div>
+    <input id="camera" type="file" accept="image/*" capture="user" hidden>
+    <input id="album" type="file" accept="image/*" hidden>
+    <div class="photo-note"><span>照片只在你的裝置處理</span><button type="button" id="card-mode" aria-pressed="false">預覽留言小卡</button></div>
+   </section>
+   <section class="editor" aria-label="編輯見面留言">
+    <div class="section-heading"><h2 id="caption-heading">想跟妳說</h2><button class="shuffle" type="button" id="reroll"><span aria-hidden="true">⟳</span> 換三句</button></div>
+    <div role="radiogroup" aria-labelledby="caption-heading" id="choices">
+      <div id="suggestions"></div>
+      <label class="custom-line"><input type="radio" name="caption" id="pick-custom"> 我想自己寫</label>
+    </div>
+    <textarea id="custom-caption" rows="2" maxlength="360" aria-label="我想自己寫的留言" placeholder="有句話想親自跟妳說…" hidden></textarea>
+    <div class="section-heading sticker-heading"><h2 id="sticker-heading">選一張心情貼圖</h2><span id="sticker-count"></span></div>
+    <div class="sticker-tray">
+      <button type="button" class="arrow" id="prev" aria-label="往前看貼圖">‹</button>
+      <div id="stickers" role="group" aria-labelledby="sticker-heading"></div>
+      <button type="button" class="arrow" id="next" aria-label="往後看貼圖">›</button>
+    </div>
+    <a class="primary" id="threads" href="https://www.threads.com/intent/post" rel="noreferrer">開啟 Threads 草稿 <span aria-hidden="true">↗</span></a>
+    <a class="secondary" id="save" download="今天見到妳了.jpg" aria-disabled="true">儲存留言小卡</a>
+    <p class="hint">文字會帶上 @winnieee_1001。想附圖，先儲存，再到草稿選照片。</p>
+    <p id="notice" role="status"></p>
+    <details><summary>分享至 IG 限時動態</summary>
+     <div class="ig"><button id="copy" type="button">複製留言</button><a href="https://www.instagram.com/" target="_blank" rel="noreferrer">開啟 IG ↗</a></div>
+     <p class="hint">開啟限時動態，選剛儲存的圖，再貼上留言。</p>
+     <textarea hidden id="copy-fallback" aria-label="可複製的完整留言" readonly></textarea>
+    </details>
+   </section>
+  </div>
+  <footer><a href="https://www.threads.com/@winnieee_1001" target="_blank" rel="noreferrer">追蹤 Threads ↗</a><span>·</span><a href="https://www.instagram.com/winnieee_1001/" target="_blank" rel="noreferrer">追蹤 IG ↗</a></footer>
+  <noscript>請開啟 JavaScript，才能製作貼圖照片與 Threads 草稿。</noscript>
+ </main>
 </body>
 </html>
