@@ -151,13 +151,14 @@ textarea {
 }
 .sticker img { width: min(100%,62px); height: auto; aspect-ratio: 1; object-fit: contain; }
 .sticker span { font-size: .74rem; line-height: 1.5; white-space: nowrap; }
-.publish-actions { display: grid; grid-template-columns: minmax(0,1.28fr) minmax(0,1fr); gap: 8px; }
+.publish-actions { display: grid; grid-template-columns: minmax(0,1.42fr) minmax(0,1fr); gap: 8px; }
 .primary, .secondary {
   min-height: 48px; padding: 8px 6px; border-radius: 12px; font-weight: 730; text-align: center; font-size: .96rem;
 }
 .primary { background: var(--forest); color: #fffcf3; box-shadow: 0 2px 0 #142f20; }
 .secondary { border: 1px solid #b7c7ac; background: #eef2e4; }
-[aria-disabled=true] { opacity: .55; cursor: default; }
+.save-link { display: inline-flex; align-items: center; min-height: 44px; font-size: .88rem; font-weight: 650; text-decoration: underline; }
+#copy-image:disabled, [aria-disabled=true] { opacity: .55; cursor: default; }
 .hint, #notice { margin-top: 9px; color: var(--muted); font-size: .81rem; line-height: 1.65; }
 #notice:not(:empty) { border-left: 3px solid #90aa76; padding: 5px 9px; background: #f0f3e6; }
 #notice:empty { display: none; }

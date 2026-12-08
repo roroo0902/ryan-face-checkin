@@ -14,6 +14,7 @@ const customChoice = byId("pick-custom");
 const notice = byId("notice");
 const preview = byId("preview");
 const save = byId("save");
+const copyImage = byId("copy-image");
 let chosen = 0;
 let photo = null;
 let showCard = false;
@@ -21,6 +22,8 @@ let photoRequest = 0;
 let loadingPhoto = false;
 let exportRequest = 0;
 let exportURL = "";
+let exportCanvas = null;
+let copyingImage = false;
 let renderTimer;
 let options = [captions[0], captions[10], captions[20]];
 let deck = captions.filter(line => !options.includes(line));
@@ -232,6 +235,8 @@ function updatePreview() {
 function invalidateExport() {
   clearTimeout(renderTimer);
   ++exportRequest;
+  exportCanvas = null;
+  copyImage.disabled = true;
   save.removeAttribute("href");
   save.setAttribute("aria-disabled", "true");
 }
@@ -252,6 +257,8 @@ function scheduleRender() {
       const oldURL = exportURL;
       exportURL = URL.createObjectURL(blob);
       preview.src = save.href = exportURL;
+      exportCanvas = canvas;
+      copyImage.disabled = copyingImage;
       save.setAttribute("aria-disabled", "false");
       updatePreview();
       if (oldURL) URL.revokeObjectURL(oldURL);
@@ -313,6 +320,51 @@ byId("choices").addEventListener("change", () => {
   if (customChoice.checked) custom.focus();
 });
 custom.addEventListener("input", updateText);
+function manualImageCopy() {
+  if (!photo) { showCard = true; updatePreview(); }
+  notice.textContent = "請長按上方合成圖選「拷貝」，再到 Threads 草稿貼上。也可以儲存圖片，在草稿按相片圖示加入。";
+}
+
+copyImage.addEventListener("click", async () => {
+  if (!exportCanvas || copyingImage) return;
+  if (!window.ClipboardItem || !navigator.clipboard?.write) {
+    manualImageCopy();
+    return;
+  }
+  const request = exportRequest;
+  copyingImage = true;
+  copyImage.disabled = true;
+  notice.textContent = "正在複製合成圖…";
+  try {
+    // Safari needs clipboard.write to start in the tap handler, before PNG encoding finishes.
+    const png = new Promise((resolve, reject) => {
+      exportCanvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("PNG encoding failed")), "image/png");
+    });
+    await navigator.clipboard.write([new ClipboardItem({"image/png": png})]);
+    if (request === exportRequest) {
+      const intent = byId("threads").getAttribute("href");
+      if (intent) {
+        notice.textContent = "圖片已複製。到草稿長按留言末尾選「貼上」。若仍停在此頁，請點「開啟文字草稿」。";
+        window.location.assign(intent);
+      } else {
+        notice.textContent = "圖片已複製。寫下留言後點「開啟文字草稿」，再長按貼上。";
+      }
+    } else {
+      notice.textContent = "圖片已變更，請再複製一次目前的合成圖。";
+    }
+  } catch {
+    if (request === exportRequest) manualImageCopy();
+  } finally {
+    copyingImage = false;
+    copyImage.disabled = !exportCanvas;
+  }
+});
+byId("threads").addEventListener("click", event => {
+  if (copyingImage) {
+    event.preventDefault();
+    notice.textContent = "正在複製合成圖，完成後再開啟草稿。";
+  }
+});
 save.addEventListener("click", e => {
   if (!save.hasAttribute("href")) { e.preventDefault(); return; }
   if (!photo) { showCard = true; updatePreview(); }
