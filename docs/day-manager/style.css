@@ -35,7 +35,17 @@ h1 em{font-style:normal;color:var(--red)}
 .share{border-top:1px solid var(--rule);margin-top:17px;padding-top:16px}
 h2{font-size:21px;margin:0;letter-spacing:.01em}
 .share .actions{margin-top:8px}
-.caption{margin:15px 0 3px;font-size:15px}
+.caption-picker{min-width:0;margin:16px 0;padding:12px;border:1px solid var(--rule);border-radius:10px}
+.caption-picker legend{padding:0 5px;font-weight:700}
+.picker-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:14px}
+#reroll{min-height:44px;padding:5px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);font-weight:650}
+.caption-picker label{display:flex;align-items:baseline;gap:9px;padding:10px 4px;min-height:44px;border-bottom:1px solid var(--rule);cursor:pointer}
+.caption-picker input{flex:none;accent-color:var(--ink)}
+.caption-picker .custom-option{border-bottom:0}
+#custom-caption{display:block;width:100%;padding:10px;font:inherit;color:var(--ink);border:1px solid var(--rule);border-radius:8px;resize:vertical;background:#fffdf5}
+#custom-caption:focus-visible{outline:2px solid var(--ink)}
+#copy:disabled{opacity:.5;cursor:default}
+#caption{overflow-wrap:anywhere}
 .extras{display:flex;gap:18px;justify-content:space-between;flex-wrap:wrap}.extras button,.extras a{padding:8px 0;min-height:40px;border:0;background:none;font-size:14px;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:720px){.mast{min-height:55px}main{display:block;padding-block:19px 35px}.intro{padding:0}.intro h1{font-size:clamp(36px,9vw,55px);line-height:1.25}.intro h1 br{display:none}.intro h1 em{margin-left:.1em}.intro p{font-size:15px;margin:6px 0 4px}.intro p br{display:none}.social{gap:16px;margin-bottom:14px}.social a{padding:3px 0}.photo-card{padding:8px 8px 0}.booth{max-width:520px}.frame{aspect-ratio:4/2.8}.strip{padding-block:6px}.actions{margin-top:12px}}
 @media(max-width:360px){.mast,main{padding-inline:12px}.brand{font-size:13px}.brand i{display:none}}

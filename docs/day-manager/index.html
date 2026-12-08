@@ -8,8 +8,8 @@
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="瑞恩中醫一日店長活動。拍張合照，分享到 Instagram 或 Threads。">
   <title>一日店長拍照亭｜瑞恩中醫</title>
-  <link rel="stylesheet" href="./style.css?v=direct-1">
-  <script src="./app.js?v=direct-1" defer></script>
+  <link rel="stylesheet" href="./style.css?v=choices-50-1">
+  <script src="./app.js?v=choices-50-1" defer></script>
 </head>
 <body>
   <header><div class="mast"><span class="brand"><i aria-hidden="true">瑞</i>瑞恩中醫診所</span><a href="https://www.threads.com/@tedhuanghuang" target="_blank" rel="noopener noreferrer">@tedhuanghuang ↗</a></div></header>
@@ -42,15 +42,27 @@
       <section class="share" id="share" aria-labelledby="share-title" hidden>
         <h2 id="share-title">分享這張照片</h2>
         <p class="note">用網頁拍照後，請先儲存照片。iPhone 也可長按預覽圖儲存到「照片」。</p>
+        <fieldset class="caption-picker">
+          <legend>選擇打卡文字</legend>
+          <div class="picker-tools"><span>從 50 句中隨機挑選</span><button type="button" id="reroll">換一組</button></div>
+          <div id="suggestions">
+              <label><input type="radio" name="caption-choice"><span></span></label>
+              <label><input type="radio" name="caption-choice"><span></span></label>
+              <label><input type="radio" name="caption-choice"><span></span></label>
+          </div>
+          <label class="custom-option"><input type="radio" name="caption-choice" id="pick-custom"><span>自行提供留言</span></label>
+          <textarea id="custom-caption" aria-label="自行提供留言" rows="2" placeholder="在這裡寫下你的留言…"></textarea>
+          <p class="note">選好或寫好後，打卡文字會加上 @tedhuanghuang。</p>
+        </fieldset>
+        <p id="caption" hidden></p>
         <div class="actions">
           <a class="secondary" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">開啟 Instagram ↗</a>
           <a class="secondary" id="threads-post" href="https://www.threads.com/intent/post" target="_blank" rel="noopener noreferrer">到 Threads 貼文 ↗</a>
         </div>
         <p class="note">IG 開啟後選「＋」→「限時動態」。兩個平台都從相簿加入照片。</p>
-        <p class="caption" id="caption">今日店長我給一百分 @tedhuanghuang</p>
         <div class="extras">
           <a id="save" download="一日店長合照.jpg">儲存照片</a>
-          <button type="button" id="copy">複製打卡文字</button>
+          <button type="button" id="copy" disabled>複製打卡文字</button>
           <button type="button" id="clear">移除照片</button>
         </div>
       </section>
