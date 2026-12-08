@@ -12,9 +12,9 @@
   <meta property="og:image" content="https://roroo0902.github.io/ryan-face-checkin/day-manager/art/market.webp">
   <title>今天見到妳了！｜鹹水雞一日店長</title>
   <link rel="icon" href="./art/wave.webp" type="image/webp">
-  <link rel="stylesheet" href="./style.css?v=meet-copy-image-1">
+  <link rel="stylesheet" href="./style.css?v=meet-app-tap-1">
   <script src="./captions.js?v=meet-1" defer></script>
-  <script src="./app.js?v=meet-copy-image-1" defer></script>
+  <script src="./app.js?v=meet-app-tap-1" defer></script>
 </head>
 <body>
  <main>
@@ -67,10 +67,11 @@
     </section>
     <section class="publish" aria-label="分享紀念圖與留言">
      <div class="publish-actions">
+      <a class="primary" id="threads-app" hidden>開啟 Threads App <i class="out" aria-hidden="true"></i></a>
       <button type="button" class="primary" id="copy-image" disabled>複製圖並開啟 Threads</button>
       <a class="secondary" id="threads" href="https://www.threads.com/intent/post" rel="noreferrer">開啟文字草稿 <i class="out" aria-hidden="true"></i></a>
      </div>
-     <p class="hint">想附圖，點「複製圖並開啟 Threads」，在草稿長按留言末尾選「貼上」。留言會帶上 @winnieee_1001。</p>
+     <p class="hint" id="post-hint">想附圖，點「複製圖並開啟 Threads」，在草稿長按留言末尾選「貼上」。留言會帶上 @winnieee_1001。</p>
      <a class="save-link" id="save" download="今天見到妳了.jpg" aria-disabled="true">儲存留言小卡</a>
      <p id="notice" role="status"></p>
      <details><summary>分享至 IG 限時動態</summary>

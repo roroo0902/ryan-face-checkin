@@ -15,6 +15,10 @@ const notice = byId("notice");
 const preview = byId("preview");
 const save = byId("save");
 const copyImage = byId("copy-image");
+const appDraft = byId("threads-app");
+const webDraft = byId("threads");
+const isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+  || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 let chosen = 0;
 let photo = null;
 let showCard = false;
@@ -94,13 +98,18 @@ function reroll() {
   updateText();
 }
 
+function setDraftLink(link, url) {
+  if (url) link.href = url;
+  else link.removeAttribute("href");
+  link.setAttribute("aria-disabled", String(!url));
+}
+
 function updateText() {
   custom.hidden = !customChoice.checked;
   const text = draftText();
-  const target = byId("threads");
-  if (text) target.href = "https://www.threads.com/intent/post?text=" + encodeURIComponent(text);
-  else target.removeAttribute("href");
-  target.setAttribute("aria-disabled", String(!text));
+  const param = "?text=" + encodeURIComponent(text);
+  setDraftLink(webDraft, text && "https://www.threads.com/intent/post" + param);
+  if (isAppleMobile) setDraftLink(appDraft, text && "barcelona://create" + param);
   byId("copy").disabled = !text;
   byId("copy-fallback").hidden = true;
   if (!photo) scheduleRender();
@@ -341,16 +350,20 @@ copyImage.addEventListener("click", async () => {
       exportCanvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("PNG encoding failed")), "image/png");
     });
     await navigator.clipboard.write([new ClipboardItem({"image/png": png})]);
-    if (request === exportRequest) {
-      const intent = byId("threads").getAttribute("href");
+    if (request !== exportRequest) {
+      notice.textContent = "圖片已變更，請再複製一次目前的合成圖。";
+    } else if (isAppleMobile) {
+      notice.textContent = appDraft.hasAttribute("href")
+        ? "合成圖已複製。點「開啟 Threads App」，再長按留言末尾選「貼上」。"
+        : "合成圖已複製。選一句或寫下留言後，就能點「開啟 Threads App」。";
+    } else {
+      const intent = webDraft.getAttribute("href");
       if (intent) {
         notice.textContent = "圖片已複製。到草稿長按留言末尾選「貼上」。若仍停在此頁，請點「開啟文字草稿」。";
         window.location.assign(intent);
       } else {
         notice.textContent = "圖片已複製。寫下留言後點「開啟文字草稿」，再長按貼上。";
       }
-    } else {
-      notice.textContent = "圖片已變更，請再複製一次目前的合成圖。";
     }
   } catch {
     if (request === exportRequest) manualImageCopy();
@@ -359,8 +372,23 @@ copyImage.addEventListener("click", async () => {
     copyImage.disabled = !exportCanvas;
   }
 });
-byId("threads").addEventListener("click", event => {
-  if (copyingImage) {
+if (isAppleMobile) {
+  // Launch the composer from the user's tap. Never send a successful image copy to the website.
+  appDraft.hidden = false;
+  copyImage.className = "secondary";
+  copyImage.textContent = "複製合成圖";
+  save.after(webDraft);
+  webDraft.className = "save-link web-fallback";
+  webDraft.textContent = "使用 Threads 網頁版";
+  byId("post-hint").textContent = "只發留言可直接開啟 App。想附圖，先複製合成圖，再開啟 App，長按留言末尾選「貼上」。";
+  appDraft.addEventListener("click", () => {
+    if (appDraft.hasAttribute("href")) {
+      notice.textContent = "若手機詢問是否打開 Threads，請選「打開」。若仍停在這裡，請用 Safari 開啟活動頁後再試。";
+    }
+  });
+}
+webDraft.addEventListener("click", event => {
+  if (!isAppleMobile && copyingImage) {
     event.preventDefault();
     notice.textContent = "正在複製合成圖，完成後再開啟草稿。";
   }
