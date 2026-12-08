@@ -64,6 +64,15 @@ const captions = [
 ];
 let remaining = [];
 
+function formatThreadsDraft(text) {
+  if (!text) return "";
+  const closing = "店長，下次見！📸";
+  const body = text.endsWith(closing) ? text.slice(0, -closing.length).trimEnd() : text;
+  const hasMention = /(?:^|[^a-z0-9._@])@toyzlol(?![a-z0-9_]|\.[a-z0-9_])/i.test(body);
+  const tagged = hasMention ? body : [body, "@toyzlol"].filter(Boolean).join(" ");
+  return tagged + "\n" + closing;
+}
+
 function updateCaption() {
   const picked = suggestions.find((option) => option.checked);
   const text = customChoice.checked ? customText.value.trim() : (picked?.value || "");
@@ -71,7 +80,8 @@ function updateCaption() {
   caption.textContent = instagramCaption;
   caption.hidden = true;
   get("copy").disabled = !text;
-  get("threads-post").href = "https://www.threads.com/intent/post" + (text ? "?text=" + encodeURIComponent(text) : "");
+  const threadsDraft = formatThreadsDraft(text);
+  get("threads-post").href = "https://www.threads.com/intent/post" + (threadsDraft ? "?text=" + encodeURIComponent(threadsDraft) : "");
 }
 
 function showNewSuggestions() {
